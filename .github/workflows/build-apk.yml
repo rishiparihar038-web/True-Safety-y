@@ -13,6 +13,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Arrange Android folder structure
+        run: |
+          mkdir -p app/src/main/java/com/truesafety/app
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/assets
+          [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/AndroidManifest.xml || true
+          [ -f true_safety_demo.html ] && mv true_safety_demo.html app/src/main/assets/true_safety_demo.html || true
+          for f in *.kt; do [ -f "$f" ] && mv "$f" app/src/main/java/com/truesafety/app/ || true; done
+          for f in ic_ts_*.xml; do [ -f "$f" ] && mv "$f" app/src/main/res/drawable/ || true; done
+
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
