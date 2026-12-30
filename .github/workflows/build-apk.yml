@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare app and icon
+      - name: Prepare app, icon, and real calling fix
         run: |
           mkdir -p app/src/main/java/com/truesafety/app app/src/main/res/drawable app/src/main/res/mipmap-anydpi-v26 app/src/main/assets
           [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/AndroidManifest.xml || true
@@ -24,6 +24,16 @@ jobs:
           printf '%s\n' '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#0B0F17" android:pathData="M0,0h108v108h-108z"/><path android:fillColor="#112A22" android:pathData="M54,12C77.2,12 96,30.8 96,54C96,77.2 77.2,96 54,96C30.8,96 12,77.2 12,54C12,30.8 30.8,12 54,12Z"/></vector>' > app/src/main/res/drawable/ic_launcher_background.xml
           printf '%s\n' '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#22C55E" android:pathData="M54,23L31,32.5V51.5C31,66.2 40.9,79.6 54,84C67.1,79.6 77,66.2 77,51.5V32.5L54,23Z"/><path android:fillColor="#0F172A" android:pathData="M54,29.5L36.8,36.6V51.2C36.8,62.4 44.3,72.6 54,76.3C63.7,72.6 71.2,62.4 71.2,51.2V36.6L54,29.5Z"/><path android:fillColor="#00000000" android:pathData="M45,52.5L51.2,58.8L64,45.5" android:strokeColor="#22C55E" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="5.5"/></vector>' > app/src/main/res/drawable/ic_launcher_foreground.xml
           grep -q 'android:icon=' app/src/main/AndroidManifest.xml || sed -i 's|android:label="True Safety"|android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="True Safety"|' app/src/main/AndroidManifest.xml
+          printf '%s\n' \
+            'import re' \
+            'p = "app/src/main/assets/true_safety_demo.html"' \
+            's = open(p, encoding="utf-8").read()' \
+            's = s.replace("+1 ", "").replace("+1", "")' \
+            'fix = "function launchRealCall(rawNum){var c=String(rawNum||\"\").replace(/[^0-9+]/g,\"\");if(!c){showToast(\"Sahi number dalein\");return;}if(c.indexOf(\"+1\")===0&&c.length===12){c=c.slice(2);}window.location.href=\"tel:\"+c;}function placeDialedCall(){var num=(dialerNumber||\"\").trim();if(!num){showToast(\"Pehle number dial karein\");return;}closeDialer();launchRealCall(num);}function dialFromPopup(num){closeCallerPopup();launchRealCall(num);}"' \
+            's = re.sub(r"function placeDialedCall\(\)\s*\{[\s\S]*?function dialFromPopup\(num\)\s*\{[^}]*\}", fix, s)' \
+            'open(p, "w", encoding="utf-8").write(s)' \
+            > /tmp/fix_call.py
+          python3 /tmp/fix_call.py
 
       - uses: actions/setup-java@v5
         with:
