@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>True Safety — Dark Caller ID & AI Fraud Protection</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
+    :root {
+      --bg-amoled: #000000;
+      --surface-1: #111418;
+      --surface-2: #1A1F26;
+      --surface-3: #242B35;
+      --tc-blue: #0B84FF;
+      --tc-blue-soft: rgba(11, 132, 255, 0.18);
+      --tc-maroon: #3D1214;
+      --tc-red: #F87171;
+      --tc-red-solid: #E53935;
+      --tc-green: #16A34A;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #0c1f3a 0%, #05080d 55%, #000000 100%);
+      color: #F1F5F9;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 405px;
+      height: 825px;
+      max-height: calc(100vh - 24px);
+      background: var(--bg-amoled);
+      border-radius: 38px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.8), 0 0 0 7px #161b22, 0 0 0 9px rgba(255,255,255,0.09);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    @media (max-width: 640px) {
+      body { background: #000000; }
+      .phone-frame {
+        max-width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .desktop-side { display: none !important; }
+      .mobile-sim-strip { display: flex !important; }
+    }
+    .mobile-sim-strip { display: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tnum { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+    .slide-up { animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes slideUp {
+      from { transform: translateY(22px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .popup-backdrop {
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+    }
+    .progress-ring {
+      background: conic-gradient(#0B84FF 0deg 270deg, #1E293B 270deg 360deg);
+    }
+    .floating-dock {
+      background: rgba(24, 28, 34, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .switch-track { transition: background-color 0.2s ease; }
+    .switch-thumb { transition: transform 0.2s ease; }
+  </style>
+</head>
+<body class="flex items-center justify-center p-0 sm:p-3">
+
+  <div class="w-full flex items-center justify-center">
+
+    
+
+    <!-- MOBILE AMOLED PHONE FRAME -->
+    <main class="phone-frame" aria-label="True Safety Dark App">
+
+      
+
+      <!-- Top Search Bar (Exact Truecaller Dark Style) -->
+      <header id="mainHeader" class="bg-black px-3 pt-3 pb-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="flex-1 bg-[#1A1F26] rounded-full px-2 py-1.5 flex items-center gap-2.5 min-w-0">
+            <!-- Profile Avatar with blue notification count badge -->
+            <button type="button" onclick="openProfileView()" class="relative shrink-0" title="Profile & Settings">
+              <div id="headerAvatarInitials" class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-500 to-blue-700 text-white flex items-center justify-center text-[11px] font-extrabold">
+                TS
+              </div>
+              
+            </button>
+            <input id="globalSearch" type="text" placeholder="Search numbers, names & more"
+              class="flex-1 text-[13.5px] bg-transparent outline-none text-slate-100 placeholder:text-slate-400 min-w-0" />
+            <button type="button" onclick="openThreeDotMenu()" class="relative p-1.5 rounded-full hover:bg-white/10 shrink-0" title="Menu & Options">
+              <i data-lucide="more-vertical" class="w-4 h-4 text-slate-300"></i>
+              <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#E53935]"></span>
+            </button>
+          </div>
+          <!-- Blue Family / Community rounded square button (matches screenshot) -->
+          <button type="button" onclick="switchTab('family')" class="w-10 h-10 rounded-xl bg-[#0B84FF] hover:bg-[#0070E0] text-white flex items-center justify-center shrink-0 shadow-md transition" title="Trusted Family Alert">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        </header>
+
+      <!-- MAIN SCROLLABLE CONTENT -->
+      <div id="appBody" class="flex-1 overflow-y-auto no-scrollbar pb-32">
+
+        <!-- TAB 1: CALLS (Matches 1000021871.jpg & 1000021873.jpg) -->
+        <section id="tab-calls" class="tab-view space-y-3 pt-1">
+          <!-- Filter Chip Row -->
+          <div class="px-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <button id="simSelectorBtn" type="button" onclick="cycleActiveSim()" class="px-2.5 h-9 rounded-full bg-[#111418] border border-white/10 text-slate-200 flex items-center gap-1 shrink-0 text-[10.5px] font-bold" title="SIM बदलें">
+              <i data-lucide="cpu" class="w-3.5 h-3.5 text-[#0B84FF]"></i>
+              <span id="simSelectorLabel">All</span>
+            </button>
+            <button type="button" data-call-filter="all" onclick="setCallFilter('all')" class="call-filter-btn px-4 py-1.5 rounded-full text-[13px] font-semibold shrink-0 border border-[#0B84FF] bg-[#0B84FF]/20 text-sky-300">All</button>
+            <button type="button" data-call-filter="missed" onclick="setCallFilter('missed')" class="call-filter-btn px-4 py-1.5 rounded-full text-[13px] font-semibold shrink-0 border border-white/15 bg-[#0E1116] text-slate-200">Missed</button>
+            <button type="button" data-call-filter="safe" onclick="setCallFilter('safe')" class="call-filter-btn px-4 py-1.5 rounded-full text-[13px] font-semibold shrink-0 border border-white/15 bg-[#0E1116] text-slate-200">Not spam</button>
+            <button type="button" data-call-filter="scam" onclick="setCallFilter('scam')" class="call-filter-btn px-4 py-1.5 rounded-full text-[13px] font-semibold shrink-0 border border-white/15 bg-[#0E1116] text-slate-200">Spam</button>
+          </div>
+
+          <!-- Horizontal Quick Circles (only on All view) -->
+          <div id="quickContactsStrip" class="px-3 flex items-start gap-3.5 overflow-x-auto no-scrollbar pt-1"></div>
+
+          <!-- Section Header -->
+          <div class="px-4 flex items-center justify-between">
+            <span id="callsSectionTitle" class="text-[13px] font-semibold text-slate-400">Today</span>
+            
+          </div>
+
+          <!-- Call Rows + In-Feed Ad(C2)/Ad(T1) -->
+          <div id="callsList" class="divide-y divide-white/[0.04]"></div>
+        </section>
+
+        <!-- TAB 2: MESSAGES (Matches 1000021874.jpg) -->
+        <section id="tab-messages" class="tab-view hidden px-3 pt-1 space-y-4">
+          <!-- Dismissible Default SMS Shield Banner -->
+          <div id="smsPromoBanner" class="bg-[#081A33] border border-[#0B84FF]/25 rounded-2xl p-3 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-[#0B84FF]/15 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-4 h-4 text-[#0B84FF]"></i>
+            </div>
+            <p class="text-[12px] text-slate-200 leading-snug flex-1">
+              Set <strong class="text-white">True Safety</strong> as your default SMS app to auto-block scam links & APKs
+            </p>
+            <button type="button" onclick="document.getElementById('smsPromoBanner').classList.add('hidden')" class="w-6 h-6 rounded-full bg-white/10 text-slate-300 flex items-center justify-center shrink-0">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Categories Horizontal Cards -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-[15px] font-bold text-white">Categories</h2>
+              <span class="text-[11px] text-slate-400">Filter inbox</span>
+            </div>
+            <div id="msgCategories" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+
+          <!-- Important 3x2 Grid -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-[15px] font-bold text-white">Important</h2>
+              <button type="button" onclick="openCustomiseSenders()" class="text-[12px] font-semibold text-[#0B84FF]">Customise</button>
+            </div>
+            <div id="importantGrid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- Recents Messages -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-[15px] font-bold text-white">Recents</h2>
+              <button type="button" onclick="setMsgFilter('all')" class="text-[12px] font-semibold text-[#0B84FF]">View all</button>
+            </div>
+            <div id="messagesList" class="space-y-1"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: SCAMS / AI SHIELD (Truecaller Center Warning Tab) -->
+        <section id="tab-scams" class="tab-view hidden px-3 pt-1 space-y-3.5">
+          <!-- Hero AI Protection Card -->
+          <div class="bg-gradient-to-br from-[#0B1C33] to-[#111418] border border-[#0B84FF]/30 rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400">On-Device AI Shield</div>
+                <h2 id="shieldStatusText" class="text-[17px] font-extrabold text-white mt-0.5">Protection Active</h2>
+                <p class="text-[11.5px] text-slate-400">Digital Arrest, AnyDesk & UPI Guard चालू</p>
+              </div>
+              <button type="button" id="shieldBtn" onclick="toggleMasterShield()" class="w-14 h-14 rounded-2xl bg-[#0B84FF] text-white flex items-center justify-center shadow-lg shadow-blue-500/25 shrink-0 transition">
+                <i data-lucide="shield-check" class="w-7 h-7"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-black/40 border border-white/5 rounded-2xl p-2.5 text-center">
+                <div id="statBlocked" class="tnum text-lg font-extrabold text-[#0B84FF]">0</div>
+                <div class="text-[10px] text-slate-400">Blocked</div>
+              </div>
+              <div class="bg-black/40 border border-white/5 rounded-2xl p-2.5 text-center">
+                <div id="statArrest" class="tnum text-lg font-extrabold text-red-400">0</div>
+                <div class="text-[10px] text-slate-400">Digital Arrest</div>
+              </div>
+              <div class="bg-black/40 border border-white/5 rounded-2xl p-2.5 text-center">
+                <div class="tnum text-lg font-extrabold text-emerald-400">98%</div>
+                <div class="text-[10px] text-slate-400">Safety Score</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instant AI Scanner (Number / UPI / Link / APK) -->
+          <div class="bg-[#111418] border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+            <div class="text-[13px] font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="scan-line" class="w-4 h-4 text-[#0B84FF]"></i>
+              AI Threat Scanner (Number / UPI / APK)
+            </div>
+            <div class="flex gap-2">
+              <input id="scanInput" type="text" placeholder="refund-verify@ybl या rto-challan.apk"
+                class="tnum flex-1 min-w-0 text-xs px-3 py-2.5 rounded-xl bg-[#1A1F26] border border-white/10 text-white placeholder:text-slate-500 outline-none focus:border-[#0B84FF]" />
+              <button type="button" onclick="runAiScan()" class="px-4 py-2.5 rounded-xl bg-[#0B84FF] hover:bg-[#0070E0] text-white text-xs font-bold shrink-0">
+                Scan
+              </button>
+            </div>
+            <div id="scanResultBox" class="hidden pt-1"></div>
+          </div>
+
+          <!-- Active Protection Modules -->
+          <div class="bg-[#111418] border border-white/10 rounded-2xl p-3 space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1 pb-1">AI Protection Modules</div>
+            <div id="guardToggles" class="divide-y divide-white/[0.06]"></div>
+          </div>
+
+          <!-- Panic Breaker CTA -->
+          <button type="button" onclick="openPanicOverlay()" class="w-full py-3 rounded-2xl bg-[#3D1214] hover:bg-[#52181B] border border-red-500/40 text-red-200 text-xs font-bold flex items-center justify-center gap-2 transition">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-red-400"></i>
+            Open Panic Breaker (1930 Helpline)
+          </button>
+        </section>
+
+
+        <!-- TAB 5: FAMILY (Trusted Contacts & Silent Alerts) -->
+        <section id="tab-family" class="tab-view hidden px-3 pt-2 space-y-3">
+          <div class="bg-gradient-to-br from-[#064E3B] to-[#111418] border border-emerald-500/30 rounded-3xl p-4 space-y-1.5">
+            <div class="flex items-center gap-2 text-emerald-300 text-xs font-bold">
+              <i data-lucide="users" class="w-4 h-4"></i> Trusted Family Alert
+            </div>
+            <p class="text-[11.5px] text-emerald-100/80">डिजिटल अरेस्ट या AnyDesk स्क्रीन-शेयर के दौरान चुने हुए परिवारजन को तुरंत साइलेंट SMS अलर्ट भेजता है।</p>
+          </div>
+          <div class="bg-[#111418] border border-white/10 rounded-2xl p-3.5 space-y-2">
+            <input id="familyName" type="text" placeholder="नाम (जैसे: पापा, बहन, दोस्त)"
+              class="w-full text-xs px-3 py-2.5 rounded-xl bg-[#1A1F26] border border-white/10 text-white outline-none focus:border-[#0B84FF]" />
+            <div class="flex gap-2">
+              <input id="familyPhone" type="tel" placeholder="+91 98XXXXXXXX"
+                class="tnum flex-1 min-w-0 text-xs px-3 py-2.5 rounded-xl bg-[#1A1F26] border border-white/10 text-white outline-none focus:border-[#0B84FF]" />
+              <button type="button" onclick="addFamilyContact()" class="px-4 py-2.5 rounded-xl bg-[#0B84FF] text-white text-xs font-bold shrink-0">Add</button>
+            </div>
+          </div>
+          <div id="familyList" class="bg-[#111418] border border-white/10 rounded-2xl divide-y divide-white/[0.06]"></div>
+          <button type="button" onclick="sendTestFamilyAlert()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i> Test Silent Family Alert
+          </button>
+        </section>
+
+      </div>
+
+      <!-- FLOATING DOCK ABOVE BOTTOM NAV (Exact Match to 1000021871.jpg & 1000021873.jpg) -->
+      <div id="callsFloatingDock" class="absolute bottom-[74px] left-4 right-4 z-20 flex items-center justify-between gap-2.5 pointer-events-none">
+        <div class="floating-dock pointer-events-auto flex-1 max-w-[235px] h-14 rounded-full px-2 flex items-center justify-around shadow-2xl">
+          <button type="button" onclick="setCallFilter('all')" class="w-14 h-10 rounded-full bg-white/10 text-white flex items-center justify-center">
+            <i data-lucide="history" class="w-5 h-5"></i>
+          </button>
+          <button type="button" onclick="openSaveContact('', '');" class="w-12 h-10 rounded-full hover:bg-white/10 text-slate-300 flex items-center justify-center" title="Contacts">
+            <i data-lucide="contact-2" class="w-5 h-5"></i>
+          </button>
+          <button type="button" onclick="setCallFilter('safe')" class="w-12 h-10 rounded-full hover:bg-white/10 text-slate-300 flex items-center justify-center" title="Favorites">
+            <i data-lucide="heart" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <button type="button" onclick="openDialer()" class="pointer-events-auto w-14 h-14 rounded-2xl bg-[#0B84FF] hover:bg-[#0070E0] text-white shadow-xl shadow-blue-600/35 flex items-center justify-center active:scale-95 transition shrink-0" title="Dialpad">
+          <i data-lucide="grid-3x3" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <!-- MESSAGES COMPOSE FAB -->
+      <button type="button" id="msgComposeFab" onclick="openQuickMsg('', '')" class="hidden absolute bottom-[78px] right-4 z-20 w-14 h-14 rounded-2xl bg-[#0B84FF] hover:bg-[#0070E0] text-white shadow-xl flex items-center justify-center active:scale-95 transition">
+        <i data-lucide="message-square-plus" class="w-6 h-6"></i>
+      </button>
+
+      <!-- BOTTOM 5-TAB BAR (Matches Truecaller Dark Screenshots) -->
+      <nav class="bg-black border-t border-white/[0.08] px-1 pt-2 pb-2.5 flex items-center justify-around shrink-0 z-20">
+        <button type="button" data-tab="calls" onclick="switchTab('calls')" class="nav-btn flex flex-col items-center gap-1 flex-1 text-[10.5px] font-semibold text-[#0B84FF]">
+          <span class="nav-pill px-4 py-1 rounded-full bg-[#0B84FF]/20">
+            <i data-lucide="phone" class="w-[18px] h-[18px]"></i>
+          </span>
+          <span>Calls</span>
+        </button>
+        <button type="button" data-tab="messages" onclick="switchTab('messages')" class="nav-btn relative flex flex-col items-center gap-1 flex-1 text-[10.5px] font-semibold text-slate-400">
+          <span class="nav-pill relative px-4 py-1 rounded-full">
+            <i data-lucide="message-circle" class="w-[18px] h-[18px]"></i>
+            <span class="tnum absolute -top-0.5 right-1.5 bg-[#0B84FF] text-white text-[8.5px] font-bold px-1 rounded-full hidden" id="navMsgBadge">0</span>
+          </span>
+          <span>Messages</span>
+        </button>
+        <button type="button" data-tab="scams" onclick="switchTab('scams')" class="nav-btn flex flex-col items-center gap-1 flex-1 text-[10.5px] font-semibold text-slate-400">
+          <span class="nav-pill px-4 py-1 rounded-full">
+            <i data-lucide="alert-triangle" class="w-[18px] h-[18px]"></i>
+          </span>
+          <span>Scams</span>
+        </button>
+        <button type="button" data-tab="family" onclick="switchTab('family')" class="nav-btn flex flex-col items-center gap-1 flex-1 text-[10.5px] font-semibold text-slate-400">
+          <span class="nav-pill px-4 py-1 rounded-full">
+            <i data-lucide="users" class="w-[18px] h-[18px]"></i>
+          </span>
+          <span>Family</span>
+        </button>
+      </nav>
+
+      <!-- PROFILE / SETTINGS VIEW (Exact Match to 1000021872.jpg) -->
+      <div id="profileView" class="hidden absolute inset-0 z-30 bg-black flex flex-col slide-up">
+        <div class="px-3 pt-4 pb-2 flex items-center justify-between shrink-0">
+          <button type="button" onclick="closeProfileView()" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-white">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+          <div class="text-center">
+            <div id="profileNameDisplay" class="text-[15px] font-bold text-white">True Safety User</div>
+            <div id="profilePhoneDisplay" class="tnum text-[11.5px] text-slate-400">+91 98XXX XXXXX</div>
+          </div>
+          <button type="button" onclick="openSettingsModal()" class="relative w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300" title="Settings & Permissions">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#E53935]"></span>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-4">
+          <!-- Avatar Progress Ring 75% -->
+          <div class="flex flex-col items-center pt-2">
+            <div class="progress-ring p-[3px] rounded-full">
+              <div id="profileAvatarInitials" class="w-24 h-24 rounded-full bg-[#111418] border-2 border-black flex items-center justify-center text-2xl font-extrabold text-sky-400">
+                TS
+              </div>
+            </div>
+            <span id="profileCompletionPct" class="tnum -mt-3 bg-[#10243E] text-[#4DA3FF] text-[12px] font-bold px-3 py-0.5 rounded-full border border-black">25%</span>
+            <p id="profileCompletionHint" class="text-[12px] text-slate-300 mt-2">Add profile & emergency contact to reach <span class="text-[#0B84FF] font-semibold">100%</span></p>
+          </div>
+
+          <!-- Edit Profile / Get Verified -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="openEditProfileModal()" class="py-3 rounded-2xl bg-[#0B84FF] hover:bg-[#0070E0] text-white text-[13px] font-bold flex items-center justify-center gap-1.5">
+              <i data-lucide="pencil" class="w-4 h-4"></i> Edit profile
+            </button>
+            <button id="getVerifiedBtn" type="button" onclick="openVerifyModal()" class="py-3 rounded-2xl bg-[#0D2542] hover:bg-[#13335B] text-[#7BB8FF] text-[13px] font-bold flex items-center justify-center gap-1.5">
+              <i data-lucide="badge-check" class="w-4 h-4"></i> <span id="getVerifiedLabel">Get verified</span>
+            </button>
+          </div>
+
+          <!-- Dark Menu List (Matches Screenshot Rows) -->
+          <div class="divide-y divide-white/[0.06] bg-[#0B0E12] rounded-2xl border border-white/[0.06]">
+            <button type="button" onclick="openBlockingModal()" class="w-full flex items-center gap-3.5 p-3.5 text-left hover:bg-white/5 transition">
+              <div class="w-10 h-10 rounded-xl bg-[#E53935] text-white flex items-center justify-center shrink-0">
+                <i data-lucide="shield-x" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[13.5px] font-bold text-white">Manage blocking</div>
+                <div id="profileBlockLevel" class="text-[11.5px] text-slate-400">Protection level: High (AI Active)</div>
+              </div>
+              <span class="w-5 h-5 rounded-full bg-[#E53935] text-white text-[11px] font-bold flex items-center justify-center">!</span>
+            </button>
+            <button type="button" onclick="closeProfileView(); switchTab('family');" class="w-full flex items-center gap-3.5 p-3.5 text-left hover:bg-white/5 transition">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1">
+                <div class="text-[13.5px] font-bold text-white">Trusted Family Alert</div>
+                <div class="text-[11.5px] text-slate-400">Emergency silent SMS contacts</div>
+              </div>
+              <span class="tnum text-[11px] font-bold bg-[#0B84FF] text-white px-2 py-0.5 rounded-full" id="profileFamilyCount">0</span>
+            </button>
+            <button type="button" onclick="openSafetyInfoModal()" class="w-full flex items-center gap-3.5 p-3.5 text-left hover:bg-white/5 transition">
+              <div class="w-10 h-10 rounded-xl bg-white/10 text-slate-200 flex items-center justify-center shrink-0">
+                <i data-lucide="shield" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1">
+                <div class="text-[13.5px] font-bold text-white">Fraud insurance</div>
+                <div class="text-[11.5px] text-slate-400">UPI & cyber arrest protection</div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+            </button>
+            <button type="button" onclick="openPanicOverlay()" class="w-full flex items-center gap-3.5 p-3.5 text-left hover:bg-white/5 transition">
+              <div class="w-10 h-10 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center shrink-0">
+                <i data-lucide="phone-call" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1">
+                <div class="text-[13.5px] font-bold text-white">1930 Cyber Helpline</div>
+                <div class="text-[11.5px] text-slate-400">Instant panic breaker & report</div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE TRUECALLER-STYLE DARK DIALER -->
+      <div id="dialerModal" class="hidden absolute inset-0 z-30 bg-black flex flex-col slide-up">
+        <div class="bg-[#0B0E12] border-b border-white/10 px-4 py-3 flex items-center justify-between shrink-0">
+          <span class="text-sm font-bold text-white inline-flex items-center gap-2">
+            <i data-lucide="phone" class="w-4 h-4 text-[#0B84FF]"></i> True Safety Dialer
+          </span>
+          <button type="button" onclick="closeDialer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+            <i data-lucide="chevron-down" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div id="dialerMatchBar" class="flex-1 overflow-y-auto px-3 pt-3 pb-2">
+          <div id="dialerMatchList" class="space-y-1.5"></div>
+        </div>
+
+        <div class="bg-[#0E1116] border-t border-white/10 px-4 pt-3 pb-2">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="openSaveContact(dialerNumber)" class="text-[#0B84FF] p-2 rounded-full hover:bg-white/10 shrink-0" title="Save Contact">
+              <i data-lucide="user-plus" class="w-5 h-5"></i>
+            </button>
+            <input id="dialerDisplay" type="text" readonly placeholder="Enter number"
+              class="tnum flex-1 text-center text-2xl font-extrabold text-white bg-transparent outline-none tracking-wider min-w-0 placeholder:text-slate-600" />
+            <button type="button" onclick="dialerBackspace()" class="text-slate-400 p-2 rounded-full hover:bg-white/10 shrink-0" title="Backspace">
+              <i data-lucide="delete" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <div id="dialerQuickStrip" class="hidden flex items-center justify-center gap-5 pt-2 border-t border-white/[0.06] mt-2 text-[11px] font-semibold">
+            <button type="button" onclick="openQuickMsg(dialerNumber, '')" class="text-[#0B84FF] inline-flex items-center gap-1"><i data-lucide="message-square" class="w-3.5 h-3.5"></i> मैसेज</button>
+            <button type="button" onclick="sendWhatsApp(dialerNumber, '')" class="text-emerald-400 inline-flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</button>
+            <button type="button" onclick="openSaveContact(dialerNumber)" class="text-slate-200 inline-flex items-center gap-1"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i> नाम सेव</button>
+          </div>
+        </div>
+
+        <div class="bg-[#0E1116] px-5 pb-5 pt-1">
+          <div class="grid grid-cols-3 gap-y-2 gap-x-4 text-center">
+            <button type="button" onclick="dialerPress('1')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">1</div><div class="text-[9px] text-slate-500 mt-0.5">VM</div></button>
+            <button type="button" onclick="dialerPress('2')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">2</div><div class="text-[9px] text-slate-500 mt-0.5">ABC</div></button>
+            <button type="button" onclick="dialerPress('3')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">3</div><div class="text-[9px] text-slate-500 mt-0.5">DEF</div></button>
+            <button type="button" onclick="dialerPress('4')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">4</div><div class="text-[9px] text-slate-500 mt-0.5">GHI</div></button>
+            <button type="button" onclick="dialerPress('5')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">5</div><div class="text-[9px] text-slate-500 mt-0.5">JKL</div></button>
+            <button type="button" onclick="dialerPress('6')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">6</div><div class="text-[9px] text-slate-500 mt-0.5">MNO</div></button>
+            <button type="button" onclick="dialerPress('7')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">7</div><div class="text-[9px] text-slate-500 mt-0.5">PQRS</div></button>
+            <button type="button" onclick="dialerPress('8')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">8</div><div class="text-[9px] text-slate-500 mt-0.5">TUV</div></button>
+            <button type="button" onclick="dialerPress('9')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">9</div><div class="text-[9px] text-slate-500 mt-0.5">WXYZ</div></button>
+            <button type="button" onclick="dialerPress('*')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">*</div></button>
+            <button type="button" onclick="dialerPress('0')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">0</div><div class="text-[9px] text-slate-500 mt-0.5">+</div></button>
+            <button type="button" onclick="dialerPress('#')" class="py-2 rounded-2xl hover:bg-white/10"><div class="tnum text-2xl font-bold text-white leading-none">#</div></button>
+          </div>
+          <div class="flex items-center justify-center gap-7 mt-3">
+            <button type="button" onclick="dialerClear()" class="w-11 h-11 rounded-full bg-white/10 text-slate-300 text-xs font-bold">C</button>
+            <button type="button" onclick="placeDialedCall()" class="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg shadow-emerald-600/35 flex items-center justify-center active:scale-95 transition">
+              <i data-lucide="phone" class="w-7 h-7"></i>
+            </button>
+            <button type="button" onclick="dialerPress('+')" class="w-11 h-11 rounded-full bg-white/10 text-white text-lg font-bold">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DARK TRUECALLER-STYLE FLOATING CALLER ID POPUP + AD BANNER BELOW IT -->
+      <div id="callerPopupModal" class="hidden absolute inset-0 z-40 popup-backdrop flex items-center justify-center p-3">
+        <div class="w-full max-w-[365px] slide-up">
+          <div class="rounded-3xl overflow-hidden shadow-2xl bg-[#111418] border border-white/10">
+            <div id="popupHeader" class="p-4 text-white relative">
+              <button type="button" onclick="closeCallerPopup()" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-black/25 hover:bg-black/40 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4 text-white"></i>
+              </button>
+              <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider mb-3">
+                <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                <span id="popupBrandLabel">TRUE SAFETY · CALLER ID</span>
+              </div>
+              <div class="flex items-center gap-3.5">
+                <div id="popupAvatar" class="w-14 h-14 rounded-full bg-black/25 border-2 border-white/50 flex items-center justify-center text-lg font-extrabold shrink-0"></div>
+                <div class="min-w-0 flex-1 pr-5">
+                  <h3 id="popupName" class="text-[16px] font-extrabold leading-tight truncate">Caller</h3>
+                  <div id="popupNumber" class="tnum text-[14.5px] font-bold text-white tracking-wide mt-0.5">+91 98210 44910</div>
+                  <div id="popupMeta" class="tnum text-[11px] text-white/85 mt-0.5 truncate">Mumbai · 47,727 spam signals</div>
+                </div>
+              </div>
+              <div class="mt-3 bg-black/25 rounded-xl p-2.5">
+                <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                  <span>AI Risk Score</span>
+                  <span id="popupRiskValue" class="tnum">96 / 100</span>
+                </div>
+                <div class="w-full h-1.5 bg-white/25 rounded-full overflow-hidden">
+                  <div id="popupRiskBar" class="h-full rounded-full bg-white" style="width:96%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 bg-[#111418] space-y-2.5">
+              <div id="popupTags" class="flex flex-wrap gap-1.5"></div>
+              <p id="popupWarning" class="text-[11.5px] text-slate-300 leading-relaxed bg-black/40 border border-white/[0.07] rounded-xl p-2.5"></p>
+              <div id="popupActions" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- ADVERTISEMENT BANNER DIRECTLY BELOW THE POPUP (Matches User Requirement) -->
+          <div id="popupAdSlot" class="mt-2.5 bg-[#151920] rounded-2xl shadow-2xl border border-white/10 overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1 bg-black/50 border-b border-white/[0.07]">
+              <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <span class="px-1 py-0.5 rounded bg-amber-400 text-black font-extrabold text-[8px]">AD</span>
+                Sponsored
+              </span>
+              <span class="text-[9px] text-slate-500">Ad</span>
+            </div>
+            <div id="popupAdContent" class="p-2.5 flex items-center gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANIC BREAKER OVERLAY (DIGITAL ARREST) -->
+      <div id="panicOverlay" class="hidden absolute inset-0 z-50 bg-black/95 text-white flex flex-col justify-between p-5 slide-up">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-red-400 inline-flex items-center gap-1.5">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i> PANIC BREAKER · सक्रिय हस्तक्षेप
+          </span>
+          <button type="button" onclick="closePanicOverlay()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="text-center space-y-4 my-auto">
+          <div class="w-20 h-20 rounded-full bg-red-500/20 border-2 border-red-500 mx-auto flex items-center justify-center">
+            <i data-lucide="hand" class="w-10 h-10 text-red-400"></i>
+          </div>
+          <h2 class="text-2xl font-extrabold">रुकें! डरने की ज़रूरत नहीं है</h2>
+          <p class="text-sm text-slate-300 leading-relaxed max-w-xs mx-auto">
+            भारत में <strong class="text-white">Police, CBI, ED या कोर्ट</strong> कभी भी WhatsApp / Skype वीडियो कॉल पर <strong class="text-amber-300">"Digital Arrest"</strong> नहीं करते।
+          </p>
+        </div>
+        <div class="space-y-2.5">
+          <button type="button" onclick="panicAction('cut')" class="w-full py-3.5 rounded-2xl bg-[#E53935] hover:bg-red-700 font-bold text-sm flex items-center justify-center gap-2">
+            <i data-lucide="phone-off" class="w-4 h-4"></i> कॉल काटें और ब्लॉक करें
+          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="panicAction('1930')" class="py-3 rounded-2xl bg-[#0B84FF] font-bold text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="phone-call" class="w-4 h-4"></i> 1930 Helpline
+            </button>
+            <button type="button" onclick="panicAction('family')" class="py-3 rounded-2xl bg-emerald-600 font-bold text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="users" class="w-4 h-4"></i> Family Alert
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAVE CONTACT MODAL -->
+      <div id="saveContactModal" class="hidden absolute inset-0 z-50 popup-backdrop flex items-center justify-center p-4">
+        <div class="w-full max-w-[330px] bg-[#161B22] border border-white/10 rounded-3xl shadow-2xl p-4 space-y-3 slide-up">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">नाम सेव करें (Save Contact)</h3>
+            <button type="button" onclick="closeSaveContact()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <input id="saveContactNumber" type="text" placeholder="+91 98XXXXXXXX" class="tnum w-full text-xs font-semibold px-3 py-2.5 rounded-xl bg-black border border-white/10 text-white outline-none focus:border-[#0B84FF]" />
+          <input id="saveContactName" type="text" placeholder="नाम लिखें (जैसे: अमित वर्मा)" class="w-full text-xs px-3 py-2.5 rounded-xl bg-black border border-white/10 text-white outline-none focus:border-[#0B84FF]" />
+          <div class="flex gap-2">
+            <button type="button" onclick="closeSaveContact()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-slate-300 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="confirmSaveContact()" class="flex-1 py-2.5 rounded-xl bg-[#0B84FF] text-white text-xs font-bold">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK SMS MODAL -->
+      <div id="quickMsgModal" class="hidden absolute inset-0 z-50 popup-backdrop flex items-center justify-center p-4">
+        <div class="w-full max-w-[330px] bg-[#161B22] border border-white/10 rounded-3xl shadow-2xl p-4 space-y-3 slide-up">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">मैसेज भेजें (SMS)</h3>
+            <button type="button" onclick="closeQuickMsg()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div id="quickMsgTo" class="tnum text-[11px] font-semibold text-sky-300 bg-black/50 border border-white/10 rounded-xl px-3 py-2"></div>
+          <textarea id="quickMsgText" rows="3" placeholder="मैसेज लिखें..." class="w-full text-xs px-3 py-2.5 rounded-xl bg-black border border-white/10 text-white outline-none focus:border-[#0B84FF] resize-none"></textarea>
+          <div class="flex gap-2">
+            <button type="button" onclick="sendWhatsApp(window.__quickMsgNum, window.__quickMsgName)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">WhatsApp</button>
+            <button type="button" onclick="confirmSendQuickMsg()" class="flex-1 py-2.5 rounded-xl bg-[#0B84FF] text-white text-xs font-bold">Send SMS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- THREE-DOT MENU MODAL -->
+      <div id="threeDotMenuModal" class="hidden absolute inset-0 z-50 popup-backdrop flex items-end justify-center p-3" onclick="if(event.target===this) closeThreeDotMenu()">
+        <div class="w-full max-w-[390px] bg-[#161B22] border border-white/10 rounded-3xl shadow-2xl p-3 space-y-1 slide-up">
+          <div class="px-3 py-2 flex items-center justify-between border-b border-white/[0.06]">
+            <span class="text-sm font-extrabold text-white">Quick Menu</span>
+            <button type="button" onclick="closeThreeDotMenu()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <button type="button" onclick="closeThreeDotMenu(); openEditProfileModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left text-xs font-semibold text-white">
+            <i data-lucide="user-cog" class="w-4 h-4 text-[#0B84FF]"></i> प्रोफ़ाइल बनाएं / एडिट करें
+          </button>
+          <button type="button" onclick="closeThreeDotMenu(); switchTab('family');" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left text-xs font-semibold text-white">
+            <i data-lucide="shield-plus" class="w-4 h-4 text-emerald-400"></i> इमरजेंसी / फ़ैमिली नंबर जोड़ें
+          </button>
+          <button type="button" onclick="closeThreeDotMenu(); openBlockingModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left text-xs font-semibold text-white">
+            <i data-lucide="ban" class="w-4 h-4 text-red-400"></i> ब्लॉक लिस्ट मैनेज करें
+          </button>
+          <button type="button" onclick="closeThreeDotMenu(); openSettingsModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left text-xs font-semibold text-white">
+            <i data-lucide="settings" class="w-4 h-4 text-slate-300"></i> सेटिंग्स और परमिशन
+          </button>
+          <button type="button" onclick="closeThreeDotMenu(); openPanicOverlay();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left text-xs font-semibold text-red-300">
+            <i data-lucide="phone-call" class="w-4 h-4 text-red-400"></i> 1930 साइबर हेल्पलाइन
+          </button>
+          <button type="button" onclick="closeThreeDotMenu(); clearCallHistory();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 text-left text-xs font-semibold text-slate-400">
+            <i data-lucide="trash-2" class="w-4 h-4"></i> कॉल इतिहास साफ़ करें
+          </button>
+        </div>
+      </div>
+
+      <!-- EDIT PROFILE & EMERGENCY NUMBER MODAL -->
+      <div id="editProfileModal" class="hidden absolute inset-0 z-50 popup-backdrop flex items-center justify-center p-4">
+        <div class="w-full max-w-[340px] bg-[#161B22] border border-white/10 rounded-3xl shadow-2xl p-4 space-y-2.5 slide-up">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">प्रोफ़ाइल सेट करें</h3>
+            <button type="button" onclick="closeEditProfileModal()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <input id="profInputName" type="text" placeholder="पूरा नाम" class="w-full text-xs px-3 py-2.5 rounded-xl bg-black border border-white/10 text-white outline-none focus:border-[#0B84FF]" />
+          <input id="profInputPhone" type="tel" placeholder="मोबाइल नंबर (+91...)" class="tnum w-full text-xs px-3 py-2.5 rounded-xl bg-black border border-white/10 text-white outline-none focus:border-[#0B84FF]" />
+          <input id="profInputCity" type="text" placeholder="शहर / राज्य" class="w-full text-xs px-3 py-2.5 rounded-xl bg-black border border-white/10 text-white outline-none focus:border-[#0B84FF]" />
+          <input id="profInputEmergency" type="tel" placeholder="मुख्य इमरजेंसी नंबर (जैसे: 1930 या परिवार का नंबर)" class="tnum w-full text-xs px-3 py-2.5 rounded-xl bg-black border border-white/10 text-white outline-none focus:border-[#0B84FF]" />
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeEditProfileModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-slate-300 text-xs font-bold">Cancel</button>
+            <button type="button" onclick="saveProfileData()" class="flex-1 py-2.5 rounded-xl bg-[#0B84FF] text-white text-xs font-bold">Save Profile</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANAGE BLOCKING MODAL -->
+      <div id="blockingModal" class="hidden absolute inset-0 z-50 popup-backdrop flex items-center justify-center p-4">
+        <div class="w-full max-w-[345px] max-h-[82%] bg-[#161B22] border border-white/10 rounded-3xl shadow-2xl p-4 flex flex-col gap-3 slide-up">
+          <div class="flex items-center justify-between shrink-0">
+            <h3 class="text-sm font-extrabold text-white">Manage Blocking</h3>
+            <button type="button" onclick="closeBlockingModal()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <input id="manualBlockNum" type="tel" placeholder="+91 98XXXXXXXX" class="tnum flex-1 text-xs px-3 py-2 rounded-xl bg-black border border-white/10 text-white outline-none focus:border-[#0B84FF]" />
+            <button type="button" onclick="addManualBlock()" class="px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold shrink-0">Block</button>
+          </div>
+          <input id="manualBlockReason" type="text" placeholder="कारण (जैसे: Fake Police / Spam / Loan)" class="w-full text-xs px-3 py-2 rounded-xl bg-black border border-white/10 text-white outline-none focus:border-[#0B84FF] shrink-0" />
+          <div id="blockedListContainer" class="flex-1 overflow-y-auto space-y-2 pr-0.5"></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS & ANDROID PERMISSIONS MODAL -->
+      <div id="settingsModal" class="hidden absolute inset-0 z-50 popup-backdrop flex items-center justify-center p-4">
+        <div class="w-full max-w-[340px] bg-[#161B22] border border-white/10 rounded-3xl shadow-2xl p-4 space-y-2.5 slide-up">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">सेटिंग्स व परमिशन</h3>
+            <button type="button" onclick="closeSettingsModal()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <button type="button" onclick="toggleMasterShield(); syncSettingsUi();" class="w-full flex items-center justify-between p-3 rounded-xl bg-black/60 border border-white/10 text-left">
+            <div><div class="text-xs font-bold text-white">AI Fraud Shield</div><div class="text-[10.5px] text-slate-400">कॉल/मैसेज स्कैम पहचान</div></div>
+            <span id="settingsShieldBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">ON</span>
+          </button>
+          <button type="button" onclick="cycleActiveSim(); syncSettingsUi();" class="w-full flex items-center justify-between p-3 rounded-xl bg-black/60 border border-white/10 text-left">
+            <div><div class="text-xs font-bold text-white">Active SIM Filter</div><div class="text-[10.5px] text-slate-400">कॉल लॉग फ़िल्टर चुनें</div></div>
+            <span id="settingsSimBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-[#0B84FF]/20 text-sky-300">All</span>
+          </button>
+          <button type="button" onclick="openAndroidPerm('notif')" class="w-full flex items-center justify-between p-3 rounded-xl bg-black/60 border border-white/10 text-left hover:bg-white/5">
+            <div><div class="text-xs font-bold text-white">WhatsApp / SMS Shield</div><div class="text-[10.5px] text-slate-400">Notification Access खोलें</div></div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+          <button type="button" onclick="openAndroidPerm('usage')" class="w-full flex items-center justify-between p-3 rounded-xl bg-black/60 border border-white/10 text-left hover:bg-white/5">
+            <div><div class="text-xs font-bold text-white">Screen-Share Guard</div><div class="text-[10.5px] text-slate-400">Usage Access (AnyDesk/TeamViewer)</div></div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+          <button type="button" onclick="resetAllLocalData()" class="w-full py-2.5 rounded-xl bg-red-950/60 border border-red-500/30 text-red-300 text-xs font-bold">लोकल डेटा रीसेट करें</button>
+        </div>
+      </div>
+
+      <!-- CUSTOMISE IMPORTANT SENDERS MODAL -->
+      <div id="customiseSendersModal" class="hidden absolute inset-0 z-50 popup-backdrop flex items-center justify-center p-4">
+        <div class="w-full max-w-[335px] bg-[#161B22] border border-white/10 rounded-3xl shadow-2xl p-4 space-y-3 slide-up">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">महत्वपूर्ण सेंडर चुनें</h3>
+            <button type="button" onclick="closeCustomiseSenders()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="flex gap-2">
+            <input id="newSenderTag" type="text" placeholder="जैसे: SBI, HDFC, UPI, GOV" class="flex-1 text-xs px-3 py-2 rounded-xl bg-black border border-white/10 text-white outline-none focus:border-[#0B84FF]" />
+            <button type="button" onclick="addImportantSender()" class="px-3.5 py-2 rounded-xl bg-[#0B84FF] text-white text-xs font-bold">Add</button>
+          </div>
+          <div id="customSenderList" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- VERIFY & SAFETY INFO MODAL -->
+      <div id="infoActionModal" class="hidden absolute inset-0 z-50 popup-backdrop flex items-center justify-center p-4">
+        <div class="w-full max-w-[335px] bg-[#161B22] border border-white/10 rounded-3xl shadow-2xl p-4 space-y-3 slide-up">
+          <div class="flex items-center justify-between">
+            <h3 id="infoModalTitle" class="text-sm font-extrabold text-white">True Safety</h3>
+            <button type="button" onclick="closeInfoModal()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div id="infoModalBody" class="text-xs text-slate-300 leading-relaxed space-y-2"></div>
+          <div id="infoModalActions" class="flex gap-2"></div>
+        </div>
+      </div>
+
+      <!-- TOAST -->
+      <div id="toast" class="hidden absolute bottom-24 left-1/2 -translate-x-1/2 z-[60] bg-[#1F2937] border border-white/15 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-2xl whitespace-nowrap max-w-[90%] truncate"></div>
+    </main>
+  </div>
+
+  <script>
+    // --- SUPABASE DATABASE CONFIG (Settings -> API से अपनी URL और Anon Key यहाँ डालें) ---
+    const SUPABASE_CONFIG = {
+      url: 'https://rkrptkqznzgtduahlhng.supabase.co',
+      anonKey: 'sb_publishable_iuJoAeXFbnUDSxoDAzzTcA_U0dRl5wD'
+    };
+
+    function isSupabaseConfigured() {
+      return (
+        typeof SUPABASE_CONFIG.url === 'string' &&
+        SUPABASE_CONFIG.url.startsWith('https://') &&
+        typeof SUPABASE_CONFIG.anonKey === 'string' &&
+        SUPABASE_CONFIG.anonKey.length > 20
+      );
+    }
+
+    function normalizePhoneE164(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.length === 10) return '+91' + digits;
+      if (digits.length === 12 && digits.startsWith('91')) return '+' + digits;
+      return String(raw).trim().startsWith('+') ? '+' + digits : '+' + digits;
+    }
+
+    function sbHeaders() {
+      return {
+        'apikey': SUPABASE_CONFIG.anonKey,
+        'Authorization': `Bearer ${SUPABASE_CONFIG.anonKey}`,
+        'Content-Type': 'application/json'
+      };
+    }
+
+    async function lookupCallerSupabase(rawPhone) {
+      if (!isSupabaseConfigured()) return null;
+      const phone = normalizePhoneE164(rawPhone);
+      if (!phone) return null;
+      try {
+        const res = await fetch(`${SUPABASE_CONFIG.url.replace(/\/$/, '')}/rest/v1/rpc/lookup_caller`, {
+          method: 'POST',
+          headers: sbHeaders(),
+          body: JSON.stringify({ p_phone: phone })
+        });
+        if (!res.ok) return null;
+        const rows = await res.json();
+        return Array.isArray(rows) && rows[0] ? rows[0] : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function saveNameToSupabase(rawPhone, name) {
+      if (!isSupabaseConfigured()) return false;
+      const phone = normalizePhoneE164(rawPhone);
+      if (!phone || !name) return false;
+      try {
+        const res = await fetch(`${SUPABASE_CONFIG.url.replace(/\/$/, '')}/rest/v1/rpc/submit_name_suggestion`, {
+          method: 'POST',
+          headers: sbHeaders(),
+          body: JSON.stringify({ p_phone: phone, p_name: String(name).trim() })
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function reportSpamToSupabase(rawPhone, category = 'scam', note = '') {
+      if (!isSupabaseConfigured()) return false;
+      const phone = normalizePhoneE164(rawPhone);
+      if (!phone) return false;
+      try {
+        const res = await fetch(`${SUPABASE_CONFIG.url.replace(/\/$/, '')}/rest/v1/rpc/report_spam_number`, {
+          method: 'POST',
+          headers: sbHeaders(),
+          body: JSON.stringify({ p_phone: phone, p_category: category, p_note: note })
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    const state = {
+      masterShield: true,
+      activeTab: 'calls',
+      callFilter: 'all',
+      msgFilter: 'all',
+      blockedCount: 0,
+      arrestCount: 0,
+      adIndex: 0,
+      currentPopupId: null,
+      quickContacts: [],
+      guards: [
+        { id: 'digital_arrest', name: 'Digital Arrest Guardian', desc: 'फर्जी पुलिस/CBI वीडियो कॉल अलर्ट', icon: 'video-off', color: 'text-red-400 bg-red-500/15', enabled: true },
+        { id: 'screenshare', name: 'Anti-Screen-Share Shield', desc: 'AnyDesk / TeamViewer पर बैंकिंग वॉर्निंग', icon: 'monitor-smartphone', color: 'text-amber-400 bg-amber-500/15', enabled: true },
+        { id: 'upi_apk', name: 'UPI & APK Scanner', desc: 'रिफंड स्कैम व खतरनाक APK रोकथाम', icon: 'file-warning', color: 'text-sky-400 bg-sky-500/15', enabled: true },
+        { id: 'whatsapp', name: 'WhatsApp / SMS Guard', desc: 'KYC व पार्सल फ्रॉड पैटर्न चेक', icon: 'message-square-warning', color: 'text-emerald-400 bg-emerald-500/15', enabled: true }
+      ],
+      calls: [],
+      msgCategories: [
+        { id: 'all', name: 'Inbox', count: '0', icon: 'inbox' },
+        { id: 'fraud', name: 'Scam Alert', count: '0', icon: 'shield-alert' },
+        { id: 'bank', name: 'Transactions', count: '0', icon: 'credit-card' },
+        { id: 'otp', name: 'OTP', count: '0', icon: 'key-round' }
+      ],
+      importantSenders: [],
+      messages: [],
+      family: [],
+      profile: { name: 'True Safety User', phone: '', city: '', emergencyNumber: '1930', verified: false },
+      activeSim: 'All',
+      blockedList: [],
+      ads: [
+        { code: 'Ad', brand: 'Sponsored', title: 'AdMob Banner Slot', offer: 'Ready for live ads', cta: 'Open', bg: 'from-slate-900 to-slate-800', icon: 'badge-dollar-sign' }
+      ]
+    };
+
+    const STORAGE_KEY = 'ts_app_state_v1';
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          profile: state.profile,
+          activeSim: state.activeSim,
+          blockedList: state.blockedList,
+          family: state.family,
+          importantSenders: state.importantSenders,
+          masterShield: state.masterShield,
+          blockedCount: state.blockedCount,
+          arrestCount: state.arrestCount,
+          calls: state.calls.slice(0, 60),
+          messages: state.messages.slice(0, 60)
+        }));
+      } catch (e) {}
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.profile) state.profile = Object.assign(state.profile, saved.profile);
+        if (saved.activeSim) state.activeSim = saved.activeSim;
+        if (Array.isArray(saved.blockedList)) state.blockedList = saved.blockedList;
+        if (Array.isArray(saved.family)) state.family = saved.family;
+        if (Array.isArray(saved.importantSenders)) state.importantSenders = saved.importantSenders;
+        if (typeof saved.masterShield === 'boolean') state.masterShield = saved.masterShield;
+        if (typeof saved.blockedCount === 'number') state.blockedCount = saved.blockedCount;
+        if (typeof saved.arrestCount === 'number') state.arrestCount = saved.arrestCount;
+        if (Array.isArray(saved.calls)) state.calls = saved.calls;
+        if (Array.isArray(saved.messages)) state.messages = saved.messages;
+      } catch (e) {}
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function getInitials(name) {
+      const parts = String(name || 'TS').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'TS';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    function renderProfileUi() {
+      const p = state.profile;
+      const init = getInitials(p.name);
+      const hAv = document.getElementById('headerAvatarInitials'); if (hAv) hAv.textContent = init;
+      const pAv = document.getElementById('profileAvatarInitials'); if (pAv) pAv.textContent = init;
+      const pName = document.getElementById('profileNameDisplay'); if (pName) pName.textContent = p.name || 'True Safety User';
+      const pPhone = document.getElementById('profilePhoneDisplay'); if (pPhone) pPhone.textContent = p.phone || 'नंबर जोड़ने के लिए Edit profile दबाएँ';
+      const pLvl = document.getElementById('profileBlockLevel'); if (pLvl) pLvl.textContent = `Blocked: ${state.blockedList.length} · Shield: ${state.masterShield ? 'ON' : 'OFF'}`;
+      let pct = 25;
+      if (p.name && p.name !== 'True Safety User') pct += 25;
+      if (p.phone) pct += 25;
+      if ((p.emergencyNumber && p.emergencyNumber.trim()) || state.family.length > 0) pct += 25;
+      const pctEl = document.getElementById('profileCompletionPct'); if (pctEl) pctEl.textContent = pct + '%';
+      const hintEl = document.getElementById('profileCompletionHint');
+      if (hintEl) hintEl.innerHTML = pct === 100
+        ? '<span class="text-emerald-400 font-semibold">Profile 100% Complete — सुरक्षित सेटअप!</span>'
+        : 'Add name, phone & emergency contact to reach <span class="text-[#0B84FF] font-semibold">100%</span>';
+      const verLbl = document.getElementById('getVerifiedLabel');
+      if (verLbl) verLbl.textContent = p.verified ? 'Pending ✓' : 'Get verified';
+      const simLbl = document.getElementById('simSelectorLabel'); if (simLbl) simLbl.textContent = state.activeSim;
+      const sb = document.getElementById('statBlocked'); if (sb) sb.textContent = state.blockedCount;
+      const sa = document.getElementById('statArrest'); if (sa) sa.textContent = state.arrestCount;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-[#0B84FF]', active);
+        btn.classList.toggle('text-slate-400', !active);
+        const pill = btn.querySelector('.nav-pill');
+        pill.classList.toggle('bg-[#0B84FF]/20', active);
+      });
+
+      document.getElementById('callsFloatingDock').classList.toggle('hidden', tab !== 'calls');
+      document.getElementById('msgComposeFab').classList.toggle('hidden', tab !== 'messages');
+      document.getElementById('appBody').scrollTop = 0;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openProfileView() {
+      document.getElementById('profileView').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeProfileView() {
+      document.getElementById('profileView').classList.add('hidden');
+    }
+
+    function setCallFilter(filter) {
+      state.callFilter = filter;
+      document.querySelectorAll('.call-filter-btn').forEach(btn => {
+        const active = btn.dataset.callFilter === filter;
+        btn.className = active
+          ? 'call-filter-btn px-4 py-1.5 rounded-full text-[13px] font-semibold shrink-0 border border-[#0B84FF] bg-[#0B84FF]/20 text-sky-300'
+          : 'call-filter-btn px-4 py-1.5 rounded-full text-[13px] font-semibold shrink-0 border border-white/15 bg-[#0E1116] text-slate-200';
+      });
+      document.getElementById('quickContactsStrip').classList.toggle('hidden', filter !== 'all');
+      document.getElementById('callsSectionTitle').textContent = filter === 'scam' ? 'Spam & AI Alerts' : 'Today';
+      renderCalls();
+    }
+
+    function renderQuickStrip() {
+      const qsEl = document.getElementById('quickContactsStrip');
+      if (!state.quickContacts.length) { qsEl.innerHTML = ''; qsEl.classList.add('hidden'); return; }
+      qsEl.classList.remove('hidden');
+      qsEl.innerHTML = state.quickContacts.map(q => {
+        if (q.ago === 'ad') {
+          return `
+            <div onclick="rotateAd(); showToast('Sponsored Ad')" class="flex flex-col items-center gap-1 shrink-0 w-16 cursor-pointer">
+              <div class="w-14 h-14 rounded-full bg-[#242830] border-2 border-[#0B84FF] flex items-center justify-center text-sm font-extrabold text-white">${q.letter}</div>
+              <span class="text-[11px] font-semibold text-white truncate max-w-full">${q.label}</span>
+              <span class="text-[9px] font-bold bg-[#0B84FF] text-white px-2 py-0.5 rounded-full">Book Now</span>
+            </div>
+          `;
+        }
+        return `
+          <div onclick="triggerCallPopup('${q.id}')" class="flex flex-col items-center gap-1 shrink-0 w-16 cursor-pointer">
+            <div class="relative w-14 h-14 rounded-full ${q.bg} flex items-center justify-center text-lg font-extrabold text-white">
+              ${q.letter}
+              <span class="absolute -top-0.5 -left-0.5 w-5 h-5 rounded-full bg-[#0B84FF] border-2 border-black text-[8px] font-extrabold flex items-center justify-center">TS</span>
+              ${q.ago ? `<span class="tnum absolute -bottom-1 left-1/2 -translate-x-1/2 bg-[#16A34A] text-white text-[9px] font-bold px-1.5 rounded-full border border-black">${q.ago}</span>` : ''}
+            </div>
+            <span class="text-[11.5px] font-semibold text-white truncate max-w-full mt-0.5">${q.label}</span>
+            <span class="text-[10px] text-slate-400 inline-flex items-center gap-0.5"><i data-lucide="phone" class="w-2.5 h-2.5"></i> Mobile</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function inlineAdCardHtml() {
+      const ad = state.ads[state.adIndex % state.ads.length];
+      return `
+        <div class="px-3 py-2.5">
+          <div class="flex items-center justify-between mb-1 px-0.5">
+            <span class="text-[9.5px] text-slate-500"></span>
+            <span class="text-[9.5px] text-slate-400">${ad.code}</span>
+          </div>
+          <div onclick="showToast('${ad.brand} विज्ञापन')" class="cursor-pointer rounded-xl bg-gradient-to-r ${ad.bg} border border-white/10 p-2.5 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+              <i data-lucide="${ad.icon}" class="w-5 h-5 text-white"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[10px] font-semibold text-sky-200">${ad.brand} · ${ad.offer}</div>
+              <div class="text-[12.5px] font-extrabold text-white truncate">${ad.title}</div>
+            </div>
+            <span class="shrink-0 bg-amber-400 text-black text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg">${ad.cta}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalls() {
+      const q = (document.getElementById('globalSearch').value || '').trim().toLowerCase();
+      const filtered = state.calls.filter(c => {
+        if (state.callFilter === 'scam' && c.type !== 'scam') return false;
+        if (state.callFilter === 'missed' && c.dir !== 'missed') return false;
+        if (state.callFilter === 'safe' && c.type !== 'safe') return false;
+        if (q && !(c.name.toLowerCase().includes(q) || c.number.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const list = document.getElementById('callsList');
+      if (!filtered.length) {
+        list.innerHTML = `
+          <div class="px-6 py-12 text-center space-y-2.5">
+            <div class="w-12 h-12 rounded-full bg-[#14181F] border border-white/10 mx-auto flex items-center justify-center text-slate-500">
+              <i data-lucide="phone-incoming" class="w-5 h-5"></i>
+            </div>
+            <div class="text-sm font-bold text-slate-200">अभी कोई कॉल रिकॉर्ड नहीं है</div>
+            <p class="text-[11.5px] text-slate-500 leading-relaxed">असली कॉल आने पर या नीचे डायलर से नंबर मिलाने पर कॉलर ID पॉपअप और इतिहास यहाँ दिखेगा।</p>
+          </div>
+          ${inlineAdCardHtml()}
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const rows = filtered.map((c, idx) => {
+        const avatarInner = c.type === 'scam'
+          ? `<i data-lucide="shield-alert" class="w-5 h-5"></i>`
+          : `<span class="text-sm font-extrabold">${c.avatar}</span>`;
+        const arrowColor = c.dir === 'missed' ? 'text-red-500' : c.dir === 'outgoing' ? 'text-[#0B84FF]' : 'text-emerald-400';
+        const arrowIcon = c.dir === 'outgoing' ? 'arrow-up-right' : 'arrow-down-left';
+        const subtitle = c.type === 'scam'
+          ? `${c.signals} spam signals · ${c.time}`
+          : `${c.number} · ${c.time}`;
+        const tsBadge = c.type === 'safe'
+          ? `<span class="absolute -top-0.5 -left-0.5 w-4 h-4 rounded-full bg-[#0B84FF] border border-black text-[7.5px] font-extrabold text-white flex items-center justify-center">t</span>`
+          : '';
+        const agoBadge = c.ago
+          ? `<span class="tnum absolute -bottom-1 left-1/2 -translate-x-1/2 bg-[#16A34A] text-white text-[8.5px] font-bold px-1.5 rounded-full border border-black">${c.ago}</span>`
+          : '';
+
+        const rowHtml = `
+          <div onclick="triggerCallPopup('${c.id}')" class="px-4 py-3 flex items-center gap-3.5 hover:bg-white/[0.04] cursor-pointer transition">
+            <div class="relative w-11 h-11 rounded-full ${c.avatarBg} flex items-center justify-center shrink-0">
+              ${avatarInner}
+              ${tsBadge}
+              ${agoBadge}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[14.5px] font-semibold text-white truncate">${c.name}</span>
+                ${c.type === 'scam' ? `<span class="text-[9px] font-bold text-[#4DA3FF] border border-[#0B84FF]/40 px-1.5 rounded-full">AI</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 mt-0.5 text-[12px] text-slate-400">
+                <i data-lucide="${arrowIcon}" class="w-3.5 h-3.5 ${arrowColor} shrink-0"></i>
+                <span class="tnum w-3.5 h-3.5 rounded bg-white/15 text-[9px] font-bold text-slate-200 inline-flex items-center justify-center shrink-0">${c.sim}</span>
+                <span class="tnum truncate">${subtitle}</span>
+              </div>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); dialFromPopup('${c.number.replace(/'/g,'')}')" class="p-2 rounded-full hover:bg-white/10 text-slate-300 shrink-0" title="Dial">
+              <i data-lucide="phone" class="w-[18px] h-[18px]"></i>
+            </button>
+          </div>
+        `;
+        return idx === 1 ? rowHtml + inlineAdCardHtml() : rowHtml;
+      }).join('');
+
+      list.innerHTML = rows;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderMessages() {
+      document.getElementById('msgCategories').innerHTML = state.msgCategories.map(cat => {
+        const active = state.msgFilter === cat.id;
+        return `
+          <button type="button" onclick="setMsgFilter('${cat.id}')" class="shrink-0 w-[90px] rounded-2xl p-2.5 border ${active ? 'border-[#0B84FF] bg-[#0B84FF]/15' : 'border-white/10 bg-[#0E1116]'} flex flex-col items-center gap-1.5 relative">
+            <span class="tnum absolute top-1.5 right-1.5 bg-[#0B84FF] text-white text-[9px] font-bold px-1.5 rounded-full">${cat.count}</span>
+            <i data-lucide="${cat.icon}" class="w-5 h-5 ${active ? 'text-[#0B84FF]' : 'text-slate-300'} mt-1"></i>
+            <span class="text-[11px] font-semibold text-white">${cat.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const ig = document.getElementById('importantGrid');
+      if (!state.importantSenders.length) { ig.innerHTML = `<div class="col-span-3 py-4 text-center text-[11px] text-slate-500 bg-[#0E1116] border border-white/[0.06] rounded-2xl">महत्वपूर्ण SMS सेंडर अपने आप यहाँ जुड़ेंगे</div>`; } else { ig.innerHTML = state.importantSenders.map(s => `
+        <div onclick="showToast('${s.name} messages opened')" class="cursor-pointer bg-[#14181F] hover:bg-[#1C222B] border border-white/[0.06] rounded-2xl p-3 flex flex-col items-center gap-2 relative">
+          ${s.badge ? `<span class="tnum absolute top-2 right-2 w-4.5 h-4.5 px-1.5 rounded-full bg-[#E53935] text-white text-[9.5px] font-bold">${s.badge}</span>` : ''}
+          <div class="w-11 h-11 rounded-full ${s.bg} text-white flex items-center justify-center text-sm font-extrabold">${s.abbr}</div>
+          <div class="flex items-center gap-1 max-w-full">
+            <span class="text-[11px] font-semibold text-slate-200 truncate">${s.name}</span>
+            ${s.verified ? `<i data-lucide="badge-check" class="w-3 h-3 text-[#0B84FF] shrink-0"></i>` : ''}
+          </div>
+        </div>
+      `).join(''); }
+
+      const filtered = state.messages.filter(m => state.msgFilter === 'all' || m.category === state.msgFilter);
+      document.getElementById('messagesList').innerHTML = filtered.map(m => `
+        <div onclick="openQuickMsg('${m.sender}', '${m.sender}')" class="cursor-pointer bg-[#111418] hover:bg-[#171C24] border ${m.category === 'fraud' ? 'border-red-500/30' : 'border-white/[0.06]'} rounded-2xl p-3 flex items-start gap-3">
+          <div class="w-10 h-10 rounded-full ${m.bg} flex items-center justify-center text-xs font-extrabold shrink-0">${m.abbr}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[13px] font-bold text-white truncate">${m.sender}</span>
+              <span class="tnum text-[10px] text-slate-400 shrink-0">${m.time}</span>
+            </div>
+            <p class="text-[11.5px] text-slate-400 truncate mt-0.5">${m.text}</p>
+            ${m.category === 'fraud' ? `<span class="inline-block mt-1 tnum text-[9.5px] font-bold bg-[#3D1214] text-red-300 px-2 py-0.5 rounded-full">AI Risk ${m.risk}%</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setMsgFilter(f) {
+      state.msgFilter = f;
+      renderMessages();
+    }
+
+    function renderGuards() {
+      document.getElementById('guardToggles').innerHTML = state.guards.map(g => `
+        <div class="flex items-center justify-between py-2.5 gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl ${g.color} flex items-center justify-center shrink-0">
+              <i data-lucide="${g.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${g.name}</div>
+              <div class="text-[10.5px] text-slate-400 truncate">${g.desc}</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleGuard('${g.id}')" class="switch-track w-10 h-6 rounded-full p-0.5 shrink-0 ${g.enabled && state.masterShield ? 'bg-[#0B84FF]' : 'bg-slate-700'}">
+            <span class="switch-thumb block w-5 h-5 rounded-full bg-white shadow ${g.enabled && state.masterShield ? 'translate-x-4' : 'translate-x-0'}"></span>
+          </button>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleGuard(id) {
+      const g = state.guards.find(x => x.id === id);
+      if (!g) return;
+      g.enabled = !g.enabled;
+      renderGuards();
+      showToast(`${g.name}: ${g.enabled ? 'चालू' : 'बंद'}`);
+    }
+
+    function toggleMasterShield() {
+      state.masterShield = !state.masterShield;
+      document.getElementById('shieldStatusText').textContent = state.masterShield ? 'Protection Active' : 'Protection Paused';
+      document.getElementById('profileBlockLevel').textContent = state.masterShield ? 'Protection level: High (AI Active)' : 'Protection level: Off';
+      document.getElementById('shieldBtn').className = state.masterShield
+        ? 'w-14 h-14 rounded-2xl bg-[#0B84FF] text-white flex items-center justify-center shadow-lg shadow-blue-500/25 shrink-0 transition'
+        : 'w-14 h-14 rounded-2xl bg-slate-700 text-slate-300 flex items-center justify-center shrink-0 transition';
+      renderGuards();
+      showToast(state.masterShield ? 'AI Shield चालू किया गया' : 'सावधानी: AI Shield अभी बंद है');
+    }
+
+    function renderPopupAd() {
+      const ad = state.ads[state.adIndex % state.ads.length];
+      document.getElementById('popupAdContent').innerHTML = `
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${ad.bg} border border-white/10 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="${ad.icon}" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-[10px] font-semibold text-slate-400">${ad.brand} · ${ad.offer}</div>
+          <div class="text-[12.5px] font-extrabold text-white truncate">${ad.title}</div>
+        </div>
+        <button type="button" onclick="showToast('${ad.brand} ad clicked')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-400 text-black text-[10.5px] font-extrabold">${ad.cta}</button>
+      `;
+    }
+
+    function rotateAd() {
+      state.adIndex = (state.adIndex + 1) % state.ads.length;
+      renderPopupAd();
+      renderCalls();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function triggerCallPopup(callId) {
+      const item = state.calls.find(c => c.id === callId) || state.calls[0];
+      state.currentPopupId = item.id;
+      const header = document.getElementById('popupHeader');
+      header.className = `p-4 text-white relative ${item.type === 'scam'
+        ? (item.id === 'screenshare' ? 'bg-gradient-to-br from-amber-600 to-orange-700' : 'bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D]')
+        : 'bg-gradient-to-br from-[#0B84FF] to-[#004A99]'}`;
+
+      document.getElementById('popupBrandLabel').textContent = item.type === 'scam' ? 'TRUE SAFETY · SPAM ALERT' : 'TRUE SAFETY · VERIFIED ID';
+      document.getElementById('popupAvatar').innerHTML = item.type === 'scam'
+        ? `<i data-lucide="shield-alert" class="w-7 h-7 text-white"></i>`
+        : item.avatar;
+      document.getElementById('popupName').textContent = item.name;
+      document.getElementById('popupNumber').textContent = item.number;
+      document.getElementById('popupMeta').textContent = item.type === 'scam'
+        ? `${item.signals} spam signals · SIM ${item.sim}`
+        : `Verified / Safe · SIM ${item.sim}`;
+      document.getElementById('popupRiskValue').textContent = `${item.risk} / 100`;
+      document.getElementById('popupRiskBar').style.width = `${Math.max(item.risk, 5)}%`;
+      document.getElementById('popupWarning').textContent = item.warning;
+      document.getElementById('popupTags').innerHTML = item.tags.map(t =>
+        `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${item.type === 'scam' ? 'bg-red-500/15 text-red-300 border-red-500/30' : 'bg-sky-500/15 text-sky-300 border-sky-500/30'}">${t}</span>`
+      ).join('');
+
+      const safeNum = item.number.replace(/'/g, '');
+      const safeName = item.name.replace(/'/g, '');
+      document.getElementById('popupActions').innerHTML = `
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" onclick="dialFromPopup('${safeNum}')" class="flex flex-col items-center gap-1 py-2 rounded-xl bg-white/[0.07] hover:bg-white/15 text-[#4DA3FF] text-[10px] font-bold">
+            <i data-lucide="phone" class="w-4 h-4"></i>कॉल करें
+          </button>
+          <button type="button" onclick="openQuickMsg('${safeNum}', '${safeName}')" class="flex flex-col items-center gap-1 py-2 rounded-xl bg-white/[0.07] hover:bg-white/15 text-sky-300 text-[10px] font-bold">
+            <i data-lucide="message-square" class="w-4 h-4"></i>मैसेज
+          </button>
+          <button type="button" onclick="sendWhatsApp('${safeNum}', '${safeName}')" class="flex flex-col items-center gap-1 py-2 rounded-xl bg-white/[0.07] hover:bg-white/15 text-emerald-400 text-[10px] font-bold">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>WhatsApp
+          </button>
+          <button type="button" onclick="openSaveContact('${safeNum}', '${safeName}')" class="flex flex-col items-center gap-1 py-2 rounded-xl bg-white/[0.07] hover:bg-white/15 text-slate-200 text-[10px] font-bold">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>नाम सेव
+          </button>
+        </div>
+        ${item.type === 'scam' ? `
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="blockFromPopup()" class="py-2 rounded-xl bg-[#E53935] text-white text-[11px] font-bold flex items-center justify-center gap-1"><i data-lucide="ban" class="w-3.5 h-3.5"></i>Block</button>
+            <button type="button" onclick="openPanicOverlay()" class="py-2 rounded-xl bg-white/10 text-amber-300 text-[11px] font-bold flex items-center justify-center gap-1"><i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>1930</button>
+            <button type="button" onclick="sendTestFamilyAlert()" class="py-2 rounded-xl bg-emerald-600/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold flex items-center justify-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i>Family</button>
+          </div>
+        ` : `
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="blockFromPopup()" class="py-2 rounded-xl bg-red-500/15 text-red-300 text-[11px] font-bold">Block Number</button>
+            <button type="button" onclick="closeCallerPopup()" class="py-2 rounded-xl bg-white/10 text-slate-200 text-[11px] font-bold">Dismiss</button>
+          </div>
+        `}
+      `;
+
+      renderPopupAd();
+      document.getElementById('callerPopupModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCallerPopup() { document.getElementById('callerPopupModal').classList.add('hidden'); }
+    async function blockFromPopup() {
+      const current = state.calls.find(c => c.id === state.currentPopupId);
+      state.blockedCount += 1;
+      document.getElementById('statBlocked').textContent = state.blockedCount;
+      closeCallerPopup();
+      if (current && current.number) {
+        const saved = await reportSpamToSupabase(current.number, current.isVideo ? 'digital_arrest' : 'scam', current.name || '');
+        showToast(saved ? 'नंबर ब्लॉक व Supabase में रिपोर्ट किया गया' : 'नंबर ब्लॉक और रिपोर्ट कर दिया गया');
+      } else {
+        showToast('नंबर ब्लॉक और रिपोर्ट कर दिया गया');
+      }
+    }
+    function openPanicOverlay() { closeCallerPopup(); document.getElementById('panicOverlay').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closePanicOverlay() { document.getElementById('panicOverlay').classList.add('hidden'); }
+    function panicAction(action) {
+      closePanicOverlay();
+      if (action === 'cut') { state.blockedCount += 1; state.arrestCount += 1; document.getElementById('statBlocked').textContent = state.blockedCount; document.getElementById('statArrest').textContent = state.arrestCount; showToast('कॉल काटी गई और नंबर ब्लॉक किया गया'); }
+      else if (action === '1930') { if (window.AndroidBridge && window.AndroidBridge.dial1930) { window.AndroidBridge.dial1930(); } else { window.location.href = 'tel:1930'; } showToast('1930 डायलर खुल रहा है'); }
+      else sendTestFamilyAlert();
+    }
+
+    // DIALER
+    let dialerNumber = '';
+    function openDialer(prefill = '') { dialerNumber = prefill; document.getElementById('dialerDisplay').value = dialerNumber; renderDialerMatches(); document.getElementById('dialerModal').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closeDialer() { document.getElementById('dialerModal').classList.add('hidden'); }
+    function dialerPress(ch) { if (dialerNumber.length >= 16) return; dialerNumber += ch; document.getElementById('dialerDisplay').value = dialerNumber; renderDialerMatches(); }
+    function dialerBackspace() { dialerNumber = dialerNumber.slice(0, -1); document.getElementById('dialerDisplay').value = dialerNumber; renderDialerMatches(); }
+    function dialerClear() { dialerNumber = ''; document.getElementById('dialerDisplay').value = ''; renderDialerMatches(); }
+    function renderDialerMatches() {
+      const clean = dialerNumber.replace(/\s+/g, '');
+      document.getElementById('dialerQuickStrip').classList.toggle('hidden', !clean.length);
+      const matches = clean.length ? state.calls.filter(c => c.number.replace(/\s+/g, '').includes(clean) || c.name.toLowerCase().includes(clean.toLowerCase())) : state.calls.slice(0, 4);
+      document.getElementById('dialerMatchList').innerHTML = matches.length ? matches.map(c => `
+        <div onclick="closeDialer(); triggerCallPopup('${c.id}')" class="bg-[#111418] border border-white/[0.06] rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer hover:bg-white/5">
+          <div class="w-9 h-9 rounded-full ${c.avatarBg} flex items-center justify-center shrink-0 text-xs font-extrabold">${c.type === 'scam' ? '<i data-lucide="shield-alert" class="w-4 h-4"></i>' : c.avatar}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-bold text-white truncate">${c.name}</div>
+            <div class="tnum text-[11.5px] text-slate-400">${c.number}</div>
+          </div>
+          <span class="tnum text-[9.5px] font-bold px-2 py-0.5 rounded-full ${c.type === 'scam' ? 'bg-[#3D1214] text-red-300' : 'bg-emerald-950 text-emerald-300'}">${c.type === 'scam' ? 'SPAM' : 'SAFE'}</span>
+        </div>
+      `).join('') : `<div class="bg-[#111418] border border-white/10 rounded-2xl p-3 flex items-center justify-between"><span class="tnum text-xs font-bold text-white">${dialerNumber}</span><button type="button" onclick="closeDialer(); switchTab('scams'); quickScan('${dialerNumber}')" class="text-[11px] font-bold text-[#0B84FF]">AI Scan</button></div>`;
+      if (window.lucide) lucide.createIcons();
+    }
+    function placeDialedCall() {
+      const num = dialerNumber.trim();
+      if (!num) { showToast('पहले नंबर डायल करें'); return; }
+      const existing = state.calls.find(c => c.number.replace(/\s+/g, '') === num.replace(/\s+/g, ''));
+      if (existing) { closeDialer(); triggerCallPopup(existing.id); return; }
+      const newId = 'dial_' + Date.now();
+      const res = analyzeValue(num);
+      const isScam = res.score >= 70;
+      state.calls.unshift({ id: newId, name: isScam ? 'Suspected Caller (AI)' : 'Dialed Number', number: num, signals: isScam ? '12' : '0', time: 'Now', dir: 'outgoing', sim: 1, type: isScam ? 'scam' : 'safe', isVideo: false, risk: res.score, avatar: num.slice(-2), avatarBg: isScam ? 'bg-[#3D1214] text-red-400' : 'bg-[#102A4A] text-sky-300', tags: isScam ? ['AI Risk Alert'] : ['Dialed Call'], warning: res.reasons.join('. ') });
+      renderCalls(); closeDialer(); triggerCallPopup(newId);
+    }
+    function dialFromPopup(num) { closeCallerPopup(); openDialer(num); }
+
+    // SAVE CONTACT & QUICK SMS & WHATSAPP
+    function sendWhatsApp(num, name) {
+      if (!num) return;
+      closeQuickMsg();
+      const digits = String(num).replace(/\D/g, '');
+      const full = digits.length === 10 ? '91' + digits : digits;
+      window.open(`https://wa.me/${full}`, '_blank', 'noopener');
+      showToast(`WhatsApp: ${name || num}`);
+    }
+    function openSaveContact(num = '', name = '') { document.getElementById('saveContactNumber').value = num; document.getElementById('saveContactName').value = name; document.getElementById('saveContactModal').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closeSaveContact() { document.getElementById('saveContactModal').classList.add('hidden'); }
+    function confirmSaveContact() {
+      const num = (document.getElementById('saveContactNumber').value || '').trim();
+      const name = (document.getElementById('saveContactName').value || '').trim();
+      if (!num || !name) { showToast('नाम और नंबर दोनों भरें'); return; }
+      const ex = state.calls.find(c => c.number.replace(/\s+/g, '') === num.replace(/\s+/g, ''));
+      if (ex) { ex.name = name; ex.avatar = name.slice(0, 2).toUpperCase(); }
+      else state.calls.unshift({ id: 'sv_' + Date.now(), name, number: num, signals: '0', time: 'Now', dir: 'incoming', sim: 1, type: 'safe', isVideo: false, risk: 0, avatar: name.slice(0, 2).toUpperCase(), avatarBg: 'bg-[#102A4A] text-sky-300', tags: ['Saved Contact'], warning: 'यह आपके सेव्ड कॉन्टैक्ट्स में जोड़ा गया है।' });
+      saveState(); renderCalls(); closeSaveContact();
+      saveNameToSupabase(num, name).then(ok => {
+        showToast(ok ? `"${name}" डेटाबेस में सेव हो गया` : `"${name}" सेव हो गया`);
+      });
+    }
+    function openQuickMsg(num = '', name = '') { window.__quickMsgNum = num; window.__quickMsgName = name || num; document.getElementById('quickMsgTo').textContent = num ? `To: ${name && name !== num ? name + ' · ' : ''}${num}` : 'To: New SMS'; document.getElementById('quickMsgText').value = ''; document.getElementById('quickMsgModal').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closeQuickMsg() { document.getElementById('quickMsgModal').classList.add('hidden'); }
+    function confirmSendQuickMsg() {
+      const txt = (document.getElementById('quickMsgText').value || '').trim();
+      if (!txt) { showToast('पहले मैसेज लिखें'); return; }
+      state.messages.unshift({ id: 'ms_' + Date.now(), sender: window.__quickMsgName || window.__quickMsgNum, abbr: 'SM', bg: 'bg-sky-900 text-sky-200', category: 'bank', time: 'Now', text: txt, risk: 0 });
+      saveState(); renderMessages(); closeQuickMsg(); showToast('SMS सेव/भेजा गया');
+    }
+
+    // AI SCANNER
+    function analyzeValue(raw) {
+      const v = raw.toLowerCase();
+      let score = 14; const reasons = [];
+      if (v.includes('.apk') || v.includes('challan')) { score = Math.max(score, 95); reasons.push('Malicious APK / phishing pattern'); }
+      if (v.includes('refund') || v.includes('kyc')) { score = Math.max(score, 88); reasons.push('UPI refund / fake KYC scam signal'); }
+      if (!reasons.length) reasons.push('No high-risk scam report found');
+      return { score, level: score >= 75 ? 'High Risk' : score >= 40 ? 'Caution' : 'Safe', color: score >= 75 ? 'red' : score >= 40 ? 'amber' : 'emerald', reasons };
+    }
+    function quickScan(val) { document.getElementById('scanInput').value = val; runAiScan(); }
+    function runQuickSearch() { const q = (document.getElementById('globalSearch').value || '').trim(); if (!q) return; if (state.activeTab === 'calls') { renderCalls(); return; } switchTab('scams'); quickScan(q); }
+    async function runAiScan() {
+      const val = (document.getElementById('scanInput').value || '').trim();
+      const box = document.getElementById('scanResultBox');
+      if (!val) { showToast('पहले कुछ लिखें'); return; }
+      let r = analyzeValue(val);
+      if (isSupabaseConfigured() && /\d{7,}/.test(val)) {
+        const hit = await lookupCallerSupabase(val);
+        if (hit) {
+          r = {
+            score: hit.risk_score,
+            level: hit.risk_score >= 65 ? 'High Risk (DB)' : hit.verified ? 'Verified Caller' : 'Known Caller',
+            color: hit.risk_score >= 65 ? 'red' : 'emerald',
+            reasons: [`नाम: ${hit.display_name}`, `स्पैम रिपोर्ट: ${hit.spam_signals}`]
+          };
+        }
+      }
+      const cls = r.color === 'red' ? 'bg-[#3D1214] border-red-500/40 text-red-200' : r.color === 'amber' ? 'bg-amber-950/70 border-amber-500/40 text-amber-200' : 'bg-emerald-950/70 border-emerald-500/40 text-emerald-200';
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="rounded-2xl border p-3 ${cls} space-y-1.5"><div class="flex justify-between font-extrabold text-xs"><span>${r.level}</span><span class="tnum">${r.score}/100</span></div><div class="tnum text-[11px] opacity-90 break-all">${val}</div><ul class="text-[11px] space-y-0.5">${r.reasons.map(x => `<li>• ${x}</li>`).join('')}</ul></div>`;
+    }
+
+    // FAMILY & EMERGENCY
+    function renderFamily() {
+      const fc = document.getElementById('profileFamilyCount'); if (fc) fc.textContent = String(state.family.length);
+      document.getElementById('familyList').innerHTML = state.family.map(f => {
+        const cleanNum = String(f.phone).replace(/[^\d+]/g, '');
+        return `
+        <div class="flex items-center justify-between p-3 gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-emerald-900/60 text-emerald-300 flex items-center justify-center text-xs font-extrabold shrink-0">${escapeHtml(getInitials(f.name))}</div>
+            <div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeHtml(f.name)}</div><div class="tnum text-[11.5px] text-slate-400">${escapeHtml(f.phone)}</div></div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <a href="tel:${cleanNum}" class="w-7 h-7 rounded-lg bg-[#0B84FF]/20 text-sky-300 flex items-center justify-center" title="Call"><i data-lucide="phone" class="w-3.5 h-3.5"></i></a>
+            <button type="button" onclick="sendWhatsApp('${cleanNum}', '${escapeHtml(f.name)}')" class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center" title="WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
+            <button type="button" onclick="removeFamily('${f.id}')" class="w-7 h-7 rounded-lg bg-red-500/15 text-red-400 flex items-center justify-center" title="Remove"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>`;
+      }).join('') || `<div class="p-4 text-center text-xs text-slate-500">कोई इमरजेंसी कॉन्टैक्ट नहीं जोड़ा गया। ऊपर से जोड़ें।</div>`;
+      if (window.lucide) lucide.createIcons();
+    }
+    function addFamilyContact() {
+      const n = (document.getElementById('familyName').value || '').trim();
+      const p = (document.getElementById('familyPhone').value || '').trim();
+      if (!n || !p) { showToast('नाम और नंबर दोनों भरें'); return; }
+      state.family.push({ id: 'f' + Date.now(), name: n, phone: p });
+      document.getElementById('familyName').value = ''; document.getElementById('familyPhone').value = '';
+      saveState(); renderFamily(); renderProfileUi(); showToast(`${n} को इमरजेंसी लिस्ट में जोड़ा गया`);
+    }
+    function removeFamily(id) {
+      state.family = state.family.filter(x => x.id !== id);
+      saveState(); renderFamily(); renderProfileUi(); showToast('कॉन्टैक्ट हटाया गया');
+    }
+    function sendTestFamilyAlert() {
+      const targets = state.family.map(f => String(f.phone).replace(/[^\d+]/g, '')).filter(Boolean);
+      const emg = (state.profile.emergencyNumber || '').replace(/[^\d+]/g, '');
+      if (!targets.length && emg) targets.push(emg);
+      if (!targets.length) {
+        switchTab('family');
+        showToast('पहले कोई इमरजेंसी या फ़ैमिली नंबर जोड़ें');
+        return;
+      }
+      const msg = encodeURIComponent(`URGENT True Safety Alert: ${state.profile.name || 'User'} को संदिग्ध/डिजिटल अरेस्ट कॉल आ रही है। कृपया तुरंत संपर्क करें।`);
+      window.location.href = `sms:${targets.join(',')}?body=${msg}`;
+      showToast(`${targets.length} इमरजेंसी नंबर के लिए SMS तैयार`);
+    }
+
+    // THREE-DOT MENU, PROFILE, BLOCKING, SETTINGS, CUSTOMISE SENDERS
+    function openThreeDotMenu() { document.getElementById('threeDotMenuModal').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closeThreeDotMenu() { document.getElementById('threeDotMenuModal').classList.add('hidden'); }
+
+    function openEditProfileModal() {
+      document.getElementById('profInputName').value = state.profile.name === 'True Safety User' ? '' : (state.profile.name || '');
+      document.getElementById('profInputPhone').value = state.profile.phone || '';
+      document.getElementById('profInputCity').value = state.profile.city || '';
+      document.getElementById('profInputEmergency').value = state.profile.emergencyNumber || '1930';
+      document.getElementById('editProfileModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeEditProfileModal() { document.getElementById('editProfileModal').classList.add('hidden'); }
+    function saveProfileData() {
+      const name = (document.getElementById('profInputName').value || '').trim();
+      const phone = (document.getElementById('profInputPhone').value || '').trim();
+      const city = (document.getElementById('profInputCity').value || '').trim();
+      const emg = (document.getElementById('profInputEmergency').value || '').trim();
+      if (!name) { showToast('कृपया अपना नाम लिखें'); return; }
+      state.profile.name = name;
+      state.profile.phone = phone;
+      state.profile.city = city;
+      state.profile.emergencyNumber = emg || '1930';
+      saveState(); renderProfileUi(); closeEditProfileModal();
+      showToast('प्रोफ़ाइल सेव हो गई');
+    }
+
+    function openVerifyModal() {
+      document.getElementById('infoModalTitle').textContent = 'Get Verified Badge';
+      document.getElementById('infoModalBody').innerHTML = state.profile.verified
+        ? '<p>आपका वेरिफिकेशन रिक्वेस्ट पहले से दर्ज है (Pending)।</p>'
+        : `<p>अपना नाम (<b>${escapeHtml(state.profile.name)}</b>) और नंबर (<b>${escapeHtml(state.profile.phone || 'जोड़ा नहीं गया')}</b>) वेरिफाई करने के लिए रिक्वेस्ट भेजें।</p>`;
+      document.getElementById('infoModalActions').innerHTML = state.profile.verified
+        ? `<button type="button" onclick="closeInfoModal()" class="flex-1 py-2.5 rounded-xl bg-[#0B84FF] text-white text-xs font-bold">OK</button>`
+        : `<button type="button" onclick="closeInfoModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-slate-300 text-xs font-bold">Cancel</button>
+           <button type="button" onclick="confirmVerifyRequest()" class="flex-1 py-2.5 rounded-xl bg-[#0B84FF] text-white text-xs font-bold">Request Verify</button>`;
+      document.getElementById('infoActionModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function confirmVerifyRequest() {
+      if (!state.profile.phone) { closeInfoModal(); openEditProfileModal(); showToast('पहले प्रोफ़ाइल में अपना नंबर भरें'); return; }
+      state.profile.verified = true;
+      saveState(); renderProfileUi(); closeInfoModal(); showToast('Verified Badge रिक्वेस्ट सेव हो गई');
+    }
+    function openSafetyInfoModal() {
+      document.getElementById('infoModalTitle').textContent = 'Cyber Fraud Protection Guide';
+      document.getElementById('infoModalBody').innerHTML = `
+        <p>• कोई भी पुलिस/CBI अधिकारी वीडियो कॉल पर "डिजिटल अरेस्ट" नहीं करता।</p>
+        <p>• AnyDesk / TeamViewer / RustDesk कभी अनजान कॉल पर चालू न करें।</p>
+        <p>• UPI या बैंक धोखाधड़ी होते ही तुरंत <b>1930</b> पर कॉल करें या <b>cybercrime.gov.in</b> पर शिकायत दर्ज करें।</p>`;
+      document.getElementById('infoModalActions').innerHTML = `
+        <button type="button" onclick="closeInfoModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-slate-300 text-xs font-bold">Close</button>
+        <button type="button" onclick="closeInfoModal(); panicAction('1930');" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold">Call 1930</button>`;
+      document.getElementById('infoActionModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeInfoModal() { document.getElementById('infoActionModal').classList.add('hidden'); }
+
+    function openBlockingModal() { renderBlockedList(); document.getElementById('blockingModal').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closeBlockingModal() { document.getElementById('blockingModal').classList.add('hidden'); }
+    function renderBlockedList() {
+      const box = document.getElementById('blockedListContainer');
+      if (!state.blockedList.length) {
+        box.innerHTML = '<div class="p-4 text-center text-xs text-slate-500 border border-dashed border-white/10 rounded-xl">अभी कोई नंबर ब्लॉक नहीं है।</div>';
+        return;
+      }
+      box.innerHTML = state.blockedList.map((b, i) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/60 border border-white/10">
+          <div class="min-w-0">
+            <div class="tnum text-xs font-bold text-white truncate">${escapeHtml(b.number)}</div>
+            <div class="text-[10.5px] text-slate-400 truncate">${escapeHtml(b.reason || 'Spam / Scam')}</div>
+          </div>
+          <button type="button" onclick="unblockNumber(${i})" class="px-2.5 py-1 rounded-lg bg-white/10 text-[10.5px] font-bold text-slate-200 hover:bg-white/20 shrink-0">Unblock</button>
+        </div>`).join('');
+    }
+    function addManualBlock() {
+      const num = (document.getElementById('manualBlockNum').value || '').trim();
+      const reason = (document.getElementById('manualBlockReason').value || '').trim() || 'Manual Block';
+      if (!num) { showToast('ब्लॉक करने के लिए नंबर भरें'); return; }
+      if (!state.blockedList.some(b => b.number === num)) {
+        state.blockedList.unshift({ number: num, reason, date: new Date().toLocaleDateString() });
+        state.blockedCount += 1;
+        reportSpamToSupabase(num, 'scam', reason);
+      }
+      document.getElementById('manualBlockNum').value = '';
+      document.getElementById('manualBlockReason').value = '';
+      saveState(); renderBlockedList(); renderProfileUi(); showToast(`${num} ब्लॉक कर दिया गया`);
+    }
+    function unblockNumber(idx) {
+      const removed = state.blockedList.splice(idx, 1)[0];
+      saveState(); renderBlockedList(); renderProfileUi();
+      showToast(`${removed ? removed.number : 'नंबर'} अनब्लॉक किया गया`);
+    }
+
+    function cycleActiveSim() {
+      const order = ['All', 'SIM 1', 'SIM 2'];
+      state.activeSim = order[(order.indexOf(state.activeSim) + 1) % order.length];
+      saveState(); renderProfileUi(); showToast(`SIM Filter: ${state.activeSim}`);
+    }
+    function openSettingsModal() { syncSettingsUi(); document.getElementById('settingsModal').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function syncSettingsUi() {
+      const sb = document.getElementById('settingsShieldBadge');
+      if (sb) { sb.textContent = state.masterShield ? 'ON' : 'OFF'; sb.className = state.masterShield ? 'text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300' : 'text-[10.5px] font-bold px-2.5 py-1 rounded-full bg-red-500/20 text-red-300'; }
+      const sim = document.getElementById('settingsSimBadge'); if (sim) sim.textContent = state.activeSim;
+    }
+    function openAndroidPerm(which) {
+      if (which === 'notif') {
+        if (window.AndroidBridge && window.AndroidBridge.openNotificationAccessSettings) window.AndroidBridge.openNotificationAccessSettings();
+        else showToast('Android APK में Notification Access सेटिंग खुलेगी');
+      } else {
+        if (window.AndroidBridge && window.AndroidBridge.openUsageAccessSettings) window.AndroidBridge.openUsageAccessSettings();
+        else showToast('Android APK में Usage Access सेटिंग खुलेगी');
+      }
+    }
+    function clearCallHistory() {
+      state.calls = []; saveState(); renderCalls(); showToast('कॉल इतिहास साफ़ किया गया');
+    }
+    function resetAllLocalData() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      location.reload();
+    }
+
+    function openCustomiseSenders() { renderCustomSenders(); document.getElementById('customiseSendersModal').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closeCustomiseSenders() { document.getElementById('customiseSendersModal').classList.add('hidden'); }
+    function renderCustomSenders() {
+      const box = document.getElementById('customSenderList');
+      if (!state.importantSenders.length) {
+        box.innerHTML = '<div class="text-xs text-slate-500">कोई सेंडर टैग नहीं जोड़ा गया।</div>';
+        return;
+      }
+      box.innerHTML = state.importantSenders.map((s, i) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black border border-white/10 text-xs font-semibold text-white">
+          ${escapeHtml(s.name)}
+          <button type="button" onclick="removeImportantSender(${i})" class="text-red-400 font-bold">×</button>
+        </span>`).join('');
+    }
+    function addImportantSender() {
+      const name = (document.getElementById('newSenderTag').value || '').trim().toUpperCase();
+      if (!name) { showToast('पहले सेंडर का नाम लिखें'); return; }
+      state.importantSenders.push({ name, abbr: name.slice(0, 2), bg: 'bg-[#0D2542] text-sky-300', count: 0 });
+      document.getElementById('newSenderTag').value = '';
+      saveState(); renderCustomSenders(); renderMessages(); showToast(`${name} जोड़ा गया`);
+    }
+    function removeImportantSender(idx) {
+      state.importantSenders.splice(idx, 1);
+      saveState(); renderCustomSenders(); renderMessages();
+    }
+
+    document.getElementById('globalSearch').addEventListener('input', () => { if (state.activeTab === 'calls') renderCalls(); });
+    document.getElementById('globalSearch').addEventListener('keydown', e => { if (e.key === 'Enter') runQuickSearch(); });
+
+    // --- PRODUCTION ANDROID APK BRIDGE (Kotlin/Java WebView -> JS) ---
+    window.TrueSafetyApp = {
+      onIncomingCall(call) {
+        if (!call || !call.number) return;
+        const id = call.id || ('live_' + Date.now());
+        const isScam = call.type === 'scam' || (call.risk && call.risk >= 65);
+        const entry = {
+          id,
+          name: call.name || call.number,
+          number: call.number,
+          signals: String(call.signals || 0),
+          time: call.time || 'Now',
+          dir: call.dir || 'incoming',
+          sim: call.sim || 1,
+          type: isScam ? 'scam' : 'safe',
+          isVideo: !!call.isVideo,
+          risk: typeof call.risk === 'number' ? call.risk : (isScam ? 85 : 5),
+          avatar: (call.name || call.number).slice(0, 2).toUpperCase(),
+          avatarBg: isScam ? 'bg-[#3D1214] text-red-400' : 'bg-[#102A4A] text-sky-300',
+          tags: Array.isArray(call.tags) ? call.tags : (isScam ? ['Spam Alert'] : ['Verified']),
+          warning: call.warning || (isScam ? 'संदिग्ध कॉल से सावधान रहें।' : 'कोई खतरा नहीं मिला।')
+        };
+        state.calls = [entry, ...state.calls.filter(c => c.id !== id)];
+        renderCalls();
+        triggerCallPopup(id);
+      },
+      onNewSms(msg) {
+        if (!msg || !msg.text) return;
+        state.messages.unshift({
+          id: 'sms_' + Date.now(),
+          sender: msg.sender || 'Unknown',
+          abbr: (msg.sender || 'SM').slice(0, 2).toUpperCase(),
+          bg: msg.category === 'fraud' ? 'bg-[#3D1214] text-red-400' : 'bg-blue-900 text-sky-300',
+          category: msg.category || 'bank',
+          time: msg.time || 'Now',
+          text: msg.text,
+          risk: typeof msg.risk === 'number' ? msg.risk : 0
+        });
+        renderMessages();
+      },
+      loadAd(ad) {
+        if (!ad || !ad.title) return;
+        state.ads.unshift({
+          code: ad.code || 'Ad',
+          brand: ad.brand || 'Sponsored',
+          title: ad.title,
+          offer: ad.offer || '',
+          cta: ad.cta || 'Open',
+          bg: ad.bg || 'from-slate-800 to-blue-900',
+          icon: ad.icon || 'shield-check'
+        });
+        state.adIndex = 0;
+        renderPopupAd();
+        renderCalls();
+      },
+      configureSupabase(url, anonKey) {
+        if (url && anonKey) {
+          SUPABASE_CONFIG.url = String(url).trim();
+          SUPABASE_CONFIG.anonKey = String(anonKey).trim();
+        }
+      },
+      async checkCaller(rawPhone) {
+        const hit = await lookupCallerSupabase(rawPhone);
+        if (hit) {
+          window.TrueSafetyApp.onIncomingCall({
+            number: hit.phone,
+            name: hit.display_name,
+            type: hit.risk_score >= 65 ? 'scam' : 'safe',
+            signals: hit.spam_signals,
+            risk: hit.risk_score,
+            tags: hit.verified ? ['Verified'] : (hit.risk_score >= 65 ? ['Community Spam'] : ['Known Caller'])
+          });
+        }
+        return hit;
+      },
+      setCallLog(list) {
+        if (!Array.isArray(list)) return;
+        state.calls = list;
+        renderCalls();
+      }
+    };
+
+    loadState();
+    renderProfileUi();
+    renderQuickStrip();
+    renderCalls();
+    renderMessages();
+    renderGuards();
+    renderFamily();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
