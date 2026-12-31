@@ -38,6 +38,9 @@ class PhoneStateReceiver : BroadcastReceiver() {
                     context.startService(Intent(context, OverlayService::class.java).apply {
                         action = OverlayService.ACTION_DISMISS_DELAYED
                     })
-                } catch (_: Exception) {
+                                } catch (_: Exception) {
                 }
             }
+        }
+    }
+}
