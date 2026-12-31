@@ -1,0 +1,901 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>True Safety — Caller Safety</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --ts-bg: #F5F7FC;
+      --ts-card: #FFFFFF;
+      --ts-navy: #0B1B4B;
+      --ts-blue: #06339A;
+      --ts-blue-bright: #0A4BC2;
+      --ts-muted: #64748B;
+      --ts-danger: #EF4444;
+      --ts-danger-bg: #FEE2E2;
+      --ts-safe: #16A34A;
+      --ts-safe-bg: #DCFCE7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: #E8EDF6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: var(--ts-navy);
+      overflow: hidden;
+    }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .ts-hero {
+      background: radial-gradient(circle at 85% 35%, rgba(69,145,255,0.42), transparent 52%),
+                  linear-gradient(135deg, #00237A 0%, #0535A3 58%, #0C4ED6 100%);
+    }
+    .ts-shadow { box-shadow: 0 8px 26px rgba(11, 27, 75, 0.06); }
+    .ts-key {
+      box-shadow: 0 6px 18px rgba(11, 27, 75, 0.06);
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+    .ts-key:active { transform: scale(0.94); background: #EDF2FC; }
+    .ring-pulse {
+      box-shadow: 0 0 0 18px rgba(239,68,68,0.06), 0 0 0 38px rgba(239,68,68,0.03);
+    }
+    .ring-pulse-safe {
+      box-shadow: 0 0 0 18px rgba(22,163,74,0.07), 0 0 0 38px rgba(22,163,74,0.035);
+    }
+    .slide-up { animation: slideUp 0.2s cubic-bezier(.22,1,.36,1); }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .switch-track { width: 52px; height: 30px; border-radius: 999px; transition: background 0.2s ease; position: relative; }
+    .switch-thumb { width: 24px; height: 24px; border-radius: 999px; background: #fff; position: absolute; top: 3px; left: 3px; transition: transform 0.2s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+    .switch-on { background: #22C55E; }
+    .switch-on .switch-thumb { transform: translateX(22px); }
+    .switch-off { background: #CBD5E1; }
+  </style>
+</head>
+<body class="flex items-center justify-center">
+  <main class="relative w-full max-w-[430px] h-full max-h-[932px] bg-[#F5F7FC] flex flex-col overflow-hidden shadow-2xl">
+
+    <!-- ================= SCREEN 1: HOME ================= -->
+    <section id="view-home" class="app-view flex-1 flex flex-col overflow-hidden">
+      <!-- Header -->
+      <header class="px-5 pt-5 pb-2 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-white ts-shadow flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none">
+              <path d="M12 2L4 5.2v6.1c0 5 3.4 9.6 8 10.7 4.6-1.1 8-5.7 8-10.7V5.2L12 2Z" fill="#06339A"/>
+              <path d="M8.7 12.1l2.2 2.2 4.6-4.7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-[20px] font-extrabold leading-tight tracking-tight text-[#0B1B4B]">True Safety</div>
+            <div class="text-[11px] font-medium text-slate-500 -mt-0.5">Caller Safety</div>
+          </div>
+        </div>
+        <button type="button" onclick="openAlertsInfo()" class="relative w-11 h-11 rounded-full bg-white ts-shadow flex items-center justify-center text-[#0B1B4B]">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span id="bellDot" class="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-[#0A4BC2] border-2 border-white"></span>
+        </button>
+      </header>
+
+      <div class="flex-1 overflow-y-auto no-scrollbar px-5 pb-24 space-y-4">
+        <!-- Greeting -->
+        <div class="pt-1">
+          <h1 id="greetingText" class="text-[28px] font-extrabold tracking-tight text-[#0B1B4B] leading-tight">Good morning</h1>
+          <p class="text-[14px] text-slate-500 mt-0.5">Stay protected from spam &amp; scams.</p>
+        </div>
+
+        <!-- Search Pill -->
+        <div class="bg-white rounded-full px-4 py-2 ts-shadow flex items-center gap-2.5">
+          <i data-lucide="search" class="w-5 h-5 text-slate-400 shrink-0"></i>
+          <input id="homeSearchInput" type="text" placeholder="Search number, name or company..."
+            onkeydown="if(event.key==='Enter') runNumberSearch(this.value)"
+            class="flex-1 bg-transparent outline-none text-[14px] text-[#0B1B4B] placeholder:text-slate-400 min-w-0" />
+          <button type="button" onclick="openDialer()" title="Open Dialer"
+            class="w-10 h-10 rounded-full bg-[#06339A] text-white flex items-center justify-center shrink-0">
+            <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Hero Card -->
+        <div class="ts-hero rounded-3xl p-5 text-white relative overflow-hidden ts-shadow">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1.5 relative z-10">
+              <div class="text-[11px] font-bold tracking-wider uppercase text-blue-100/90">Spam calls blocked today</div>
+              <div class="flex items-baseline gap-2">
+                <span id="heroBlockedCount" class="tnum text-[44px] font-extrabold leading-none">0</span>
+                <span class="text-[18px] font-bold text-blue-100">calls</span>
+              </div>
+              <p class="text-[12.5px] text-blue-100/90 pt-1">All numbers checked automatically</p>
+            </div>
+            <div class="flex flex-col items-end justify-between h-full gap-6 relative z-10 shrink-0">
+              <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/25 backdrop-blur flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-9 h-9 text-white"></i>
+              </div>
+              <button type="button" onclick="switchView('block')" class="px-4 py-2 rounded-full bg-white text-[#06339A] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 shadow">
+                View report <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Calls -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[18px] font-extrabold text-[#0B1B4B]">Recent calls</h2>
+            <button type="button" onclick="switchView('search')" class="text-[13px] font-bold text-[#06339A] inline-flex items-center gap-0.5">
+              See all <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="recentCallsCard" class="bg-white rounded-3xl ts-shadow divide-y divide-slate-100 overflow-hidden"></div>
+        </div>
+
+        <!-- Bottom 2 KPI Cards -->
+        <div class="grid grid-cols-2 gap-3 pb-2">
+          <button type="button" onclick="toggleProtection()" class="bg-white rounded-2xl p-3.5 ts-shadow flex items-center gap-3 text-left">
+            <div class="w-11 h-11 rounded-2xl bg-[#EEF3FF] text-[#06339A] flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-extrabold text-[#0B1B4B]">Protection</div>
+              <div id="kpiProtectionStatus" class="text-[12px] font-semibold text-emerald-600 flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Active
+              </div>
+            </div>
+          </button>
+          <button type="button" onclick="switchView('search')" class="bg-white rounded-2xl p-3.5 ts-shadow flex items-center gap-3 text-left">
+            <div class="w-11 h-11 rounded-2xl bg-[#EEF3FF] text-[#06339A] flex items-center justify-center shrink-0">
+              <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-extrabold text-[#0B1B4B]">Total checked</div>
+              <div id="kpiTotalChecked" class="tnum text-[12px] font-semibold text-slate-500">0 this week</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 2: SEARCH & FULL LOG ================= -->
+    <section id="view-search" class="app-view hidden flex-1 flex flex-col overflow-hidden">
+      <header class="px-5 pt-5 pb-3 flex items-center justify-between shrink-0">
+        <div>
+          <h1 class="text-[24px] font-extrabold text-[#0B1B4B]">Search &amp; Calls</h1>
+          <p class="text-[12.5px] text-slate-500">Check any number via True Safety</p>
+        </div>
+        <button type="button" onclick="openDialer()" class="px-3.5 py-2 rounded-full bg-[#06339A] text-white text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="phone" class="w-3.5 h-3.5"></i> Dialer
+        </button>
+      </header>
+      <div class="px-5 pb-3 shrink-0">
+        <div class="bg-white rounded-full px-4 py-2 ts-shadow flex items-center gap-2.5">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+          <input id="fullSearchInput" type="text" placeholder="Enter phone number (e.g. 98XXXXXXXX)"
+            oninput="renderAllCalls()"
+            onkeydown="if(event.key==='Enter') runNumberSearch(this.value)"
+            class="flex-1 bg-transparent outline-none text-[14px] text-[#0B1B4B] placeholder:text-slate-400 min-w-0" />
+          <button type="button" onclick="runNumberSearch(document.getElementById('fullSearchInput').value)"
+            class="px-3.5 py-1.5 rounded-full bg-[#06339A] text-white text-xs font-bold">Check</button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto no-scrollbar px-5 pb-24">
+        <div id="allCallsCard" class="bg-white rounded-3xl ts-shadow divide-y divide-slate-100 overflow-hidden"></div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 3: BLOCK & REPORT (1000022383.jpg) ================= -->
+    <section id="view-block" class="app-view hidden flex-1 flex flex-col overflow-hidden">
+      <header class="px-5 pt-5 pb-2 flex items-center justify-between shrink-0">
+        <button type="button" onclick="switchView('home')" class="w-10 h-10 rounded-full bg-white ts-shadow flex items-center justify-center text-[#0B1B4B]">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2">
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none">
+            <path d="M12 2L4 5.2v6.1c0 5 3.4 9.6 8 10.7 4.6-1.1 8-5.7 8-10.7V5.2L12 2Z" fill="#06339A"/>
+            <path d="M8.7 12.1l2.2 2.2 4.6-4.7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="text-[17px] font-extrabold text-[#0B1B4B]">True Safety</span>
+        </div>
+        <div class="w-10"></div>
+      </header>
+
+      <div class="flex-1 overflow-y-auto no-scrollbar px-5 pb-24 space-y-4">
+        <h1 class="text-[26px] font-extrabold text-center text-[#0B1B4B]">Block and Report</h1>
+
+        <!-- Auto Block Spam Toggle -->
+        <div class="bg-white rounded-2xl p-4 ts-shadow flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-[#EEF3FF] text-[#06339A] flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-[15px] font-extrabold text-[#0B1B4B]">Auto Block Spam</div>
+              <div class="text-[12px] text-slate-500">Automatically block spam &amp; scam calls</div>
+            </div>
+          </div>
+          <button type="button" id="autoBlockSwitch" onclick="toggleAutoBlock()" class="switch-track switch-on shrink-0">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <!-- Blocked Numbers List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[16px] font-extrabold text-[#0B1B4B]">Blocked Numbers</h2>
+            <span id="blockedCountBadge" class="tnum text-[12.5px] font-bold text-[#06339A]">0 blocked</span>
+          </div>
+          <div id="blockedListCard" class="bg-white rounded-3xl ts-shadow divide-y divide-slate-100 overflow-hidden"></div>
+        </div>
+
+        <!-- Report Number Input + Reasons -->
+        <div class="space-y-2.5">
+          <h2 class="text-[16px] font-extrabold text-[#0B1B4B]">Report Number</h2>
+          <input id="reportNumberInput" type="tel" placeholder="Enter phone number (e.g. 98XXXXXXXX)"
+            class="tnum w-full bg-white rounded-2xl px-4 py-3.5 text-[14px] text-[#0B1B4B] placeholder:text-slate-400 outline-none ts-shadow border border-transparent focus:border-[#06339A]" />
+          <div class="text-[13px] text-slate-500 pt-1">Select a reason for this number</div>
+          <div id="reasonChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <button type="button" onclick="submitBlockReport()"
+          class="w-full py-4 rounded-2xl ts-hero text-white text-[15px] font-extrabold ts-shadow">
+          Submit Report
+        </button>
+        <p class="text-center text-[12px] text-slate-400 inline-flex items-center justify-center gap-1.5 w-full pb-2">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i> Your report helps keep others safe
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 4: PROFILE (1000022379.jpg) ================= -->
+    <section id="view-profile" class="app-view hidden flex-1 flex flex-col overflow-hidden">
+      <header class="px-5 pt-5 pb-2 flex items-center justify-between shrink-0">
+        <button type="button" onclick="switchView('home')" class="w-10 h-10 rounded-full bg-white ts-shadow flex items-center justify-center text-[#0B1B4B]">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <h1 class="text-[20px] font-extrabold text-[#0B1B4B]">Create Profile</h1>
+        <button type="button" onclick="openSettingsSheet()" class="w-10 h-10 rounded-full bg-white ts-shadow flex items-center justify-center text-[#0B1B4B]">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+        </button>
+      </header>
+
+      <div class="flex-1 overflow-y-auto no-scrollbar px-5 pb-24 space-y-4">
+        <!-- Avatar Picker -->
+        <div class="flex flex-col items-center pt-2">
+          <div class="relative">
+            <div id="profileAvatarBox" onclick="document.getElementById('profilePhotoInput').click()"
+              class="w-28 h-28 rounded-full bg-[#EBF1FC] border-2 border-slate-200 flex items-center justify-center overflow-hidden cursor-pointer ts-shadow">
+              <i data-lucide="camera" class="w-10 h-10 text-[#06339A]"></i>
+            </div>
+            <button type="button" onclick="document.getElementById('profilePhotoInput').click()"
+              class="w-9 h-9 rounded-full bg-[#06339A] text-white border-2 border-white flex items-center justify-center absolute bottom-0 right-0 shadow">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+            </button>
+            <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" onchange="handleProfilePhoto(this)" />
+          </div>
+          <div class="text-[14px] font-bold text-[#0B1B4B] mt-2">Add Photo</div>
+          <div class="text-[11px] text-slate-400">JPG or PNG, saved locally</div>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="text-[13px] font-bold text-[#0B1B4B] block mb-1">Full Name</label>
+            <input id="profName" type="text" placeholder="Enter full name"
+              class="w-full bg-white rounded-2xl px-4 py-3.5 text-[14px] outline-none ts-shadow text-[#0B1B4B]" />
+          </div>
+          <div>
+            <label class="text-[13px] font-bold text-[#0B1B4B] block mb-1">Mobile Number</label>
+            <input id="profPhone" type="tel" placeholder="+91 98XXXXXXXX"
+              class="tnum w-full bg-white rounded-2xl px-4 py-3.5 text-[14px] outline-none ts-shadow text-[#0B1B4B]" />
+          </div>
+          <div>
+            <label class="text-[13px] font-bold text-[#0B1B4B] block mb-1">City</label>
+            <input id="profCity" type="text" placeholder="Enter city"
+              class="w-full bg-white rounded-2xl px-4 py-3.5 text-[14px] outline-none ts-shadow text-[#0B1B4B]" />
+          </div>
+          <div>
+            <label class="text-[13px] font-bold text-[#0B1B4B] block mb-1">Emergency / Family Number</label>
+            <input id="profEmergency" type="tel" placeholder="1930 or family mobile number"
+              class="tnum w-full bg-white rounded-2xl px-4 py-3.5 text-[14px] outline-none ts-shadow text-[#0B1B4B]" />
+          </div>
+        </div>
+
+        <button type="button" onclick="saveProfile()"
+          class="w-full py-4 rounded-2xl bg-[#06339A] text-white text-[15px] font-extrabold ts-shadow">
+          Save Profile
+        </button>
+
+        <!-- Emergency Quick Contacts -->
+        <div class="bg-white rounded-3xl p-4 ts-shadow space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[14px] font-extrabold text-[#0B1B4B]">Trusted Family Numbers</span>
+            <button type="button" onclick="dialNumber('1930')" class="text-[12px] font-bold text-red-600">Call 1930</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="famNameInput" type="text" placeholder="Name" class="flex-1 bg-[#F5F7FC] rounded-xl px-3 py-2 text-xs outline-none" />
+            <input id="famPhoneInput" type="tel" placeholder="Mobile" class="tnum flex-1 bg-[#F5F7FC] rounded-xl px-3 py-2 text-xs outline-none" />
+            <button type="button" onclick="addFamily()" class="px-3.5 py-2 rounded-xl bg-[#06339A] text-white text-xs font-bold">Add</button>
+          </div>
+          <div id="famList" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CALLER DETAIL OVERLAY (1000022389.jpg) ================= -->
+    <section id="detailModal" class="hidden absolute inset-0 z-30 bg-[#F5F7FC] flex flex-col slide-up">
+      <header class="px-5 pt-5 pb-2 flex items-center justify-between">
+        <button type="button" onclick="closeDetail()" class="w-10 h-10 rounded-full bg-white ts-shadow flex items-center justify-center text-[#0B1B4B]">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2">
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none">
+            <path d="M12 2L4 5.2v6.1c0 5 3.4 9.6 8 10.7 4.6-1.1 8-5.7 8-10.7V5.2L12 2Z" fill="#06339A"/>
+            <path d="M8.7 12.1l2.2 2.2 4.6-4.7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="text-[17px] font-extrabold text-[#0B1B4B]">True Safety</span>
+        </div>
+        <div class="w-10"></div>
+      </header>
+      <div class="flex-1 overflow-y-auto no-scrollbar px-5 pb-8 flex flex-col items-center">
+        <div id="detAvatar" class="w-28 h-28 rounded-full mt-5 flex items-center justify-center text-[42px] font-extrabold ring-pulse-safe">U</div>
+        <h2 id="detName" class="text-[26px] font-extrabold text-[#0B1B4B] mt-6 text-center">Unknown Number</h2>
+        <div id="detNumber" class="tnum text-[16px] font-semibold text-slate-500 mt-1"></div>
+        <div id="detRiskPill" class="mt-3 px-4 py-1.5 rounded-full text-[13px] font-bold"></div>
+
+        <!-- 4 Action Circles -->
+        <div class="grid grid-cols-4 gap-4 w-full max-w-[330px] mt-7">
+          <button type="button" onclick="dialNumber(currentDetailNum)" class="flex flex-col items-center gap-1.5">
+            <span class="w-14 h-14 rounded-full bg-[#EBF1FC] text-[#06339A] flex items-center justify-center"><i data-lucide="phone" class="w-6 h-6"></i></span>
+            <span class="text-[12px] font-bold text-[#0B1B4B]">Call</span>
+          </button>
+          <button type="button" onclick="openWhatsApp(currentDetailNum)" class="flex flex-col items-center gap-1.5">
+            <span class="w-14 h-14 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center"><i data-lucide="message-circle" class="w-6 h-6"></i></span>
+            <span class="text-[12px] font-bold text-[#0B1B4B]">WhatsApp</span>
+          </button>
+          <button type="button" onclick="openSaveNamePrompt(currentDetailNum)" class="flex flex-col items-center gap-1.5">
+            <span class="w-14 h-14 rounded-full bg-[#EBF1FC] text-[#06339A] flex items-center justify-center"><i data-lucide="bookmark-plus" class="w-6 h-6"></i></span>
+            <span class="text-[12px] font-bold text-[#0B1B4B]">Save</span>
+          </button>
+          <button type="button" onclick="blockFromDetail()" class="flex flex-col items-center gap-1.5">
+            <span class="w-14 h-14 rounded-full bg-[#FEE2E2] text-[#EF4444] flex items-center justify-center"><i data-lucide="ban" class="w-6 h-6"></i></span>
+            <span class="text-[12px] font-bold text-[#0B1B4B]">Block</span>
+          </button>
+        </div>
+
+        <!-- White Info Card -->
+        <div class="w-full bg-white rounded-3xl ts-shadow mt-7 divide-y divide-slate-100 overflow-hidden text-[14px]">
+          <div class="px-4 py-3.5 flex justify-between"><span class="text-slate-500">Number</span><span id="detRowNum" class="tnum font-bold text-[#0B1B4B]"></span></div>
+          <div class="px-4 py-3.5 flex justify-between"><span class="text-slate-500">Carrier</span><span id="detRowCarrier" class="font-bold text-[#0B1B4B]">Mobile Network</span></div>
+          <div class="px-4 py-3.5 flex justify-between"><span class="text-slate-500">Line Type</span><span class="font-bold text-[#0B1B4B]">Mobile</span></div>
+          <div class="px-4 py-3.5 flex justify-between"><span class="text-slate-500">Spam Risk</span><span id="detRowRisk" class="font-bold text-emerald-600">Low</span></div>
+          <div class="px-4 py-3.5 flex justify-between"><span class="text-slate-500">Reports</span><span id="detRowSignals" class="tnum font-bold text-[#0B1B4B]">0</span></div>
+          <div class="px-4 py-3.5 flex justify-between"><span class="text-slate-500">Last Checked</span><span id="detRowTime" class="font-bold text-[#0B1B4B]">Now</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DIALER KEYPAD (1000022386.jpg) ================= -->
+    <section id="dialerModal" class="hidden absolute inset-0 z-40 bg-[#F7F9FC] flex flex-col slide-up">
+      <div class="px-5 pt-5 flex items-center justify-between">
+        <button type="button" onclick="closeDialer(); switchView('profile')" class="w-10 h-10 rounded-full bg-white ts-shadow flex items-center justify-center text-[#0B1B4B]">
+          <i data-lucide="user" class="w-5 h-5"></i>
+        </button>
+        <button type="button" onclick="closeDialer()" class="w-10 h-10 rounded-full bg-white ts-shadow flex items-center justify-center text-[#0B1B4B]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="px-6 pt-8 pb-4 text-center">
+        <div class="flex items-center justify-center gap-2">
+          <input id="dialerDisplay" readonly value="" placeholder="Enter number"
+            class="tnum text-[30px] font-bold text-[#0B1B4B] bg-transparent text-center outline-none w-full max-w-[270px] placeholder:text-slate-300" />
+          <button type="button" onclick="dialerBackspace()" class="p-2 text-slate-500">
+            <i data-lucide="delete" class="w-6 h-6"></i>
+          </button>
+        </div>
+        <div class="text-[12.5px] text-slate-400 mt-0.5">mobile</div>
+      </div>
+
+      <div id="keypadGrid" class="grid grid-cols-3 gap-y-4 gap-x-6 px-10 max-w-[360px] mx-auto w-full mt-2"></div>
+
+      <div class="grid grid-cols-3 gap-x-6 px-10 max-w-[360px] mx-auto w-full items-center mt-6 mb-auto">
+        <button type="button" onclick="checkDialerNumber()" class="w-14 h-14 mx-auto rounded-full bg-white ts-shadow flex items-center justify-center text-[#06339A]" title="Check Caller ID">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </button>
+        <button type="button" onclick="placeRealDialerCall()" class="w-16 h-16 mx-auto rounded-full bg-[#06339A] text-white shadow-lg flex items-center justify-center">
+          <i data-lucide="phone" class="w-7 h-7"></i>
+        </button>
+        <button type="button" onclick="dialNumber('1930')" class="w-14 h-14 mx-auto rounded-full bg-white ts-shadow flex items-center justify-center text-red-500 text-[11px] font-extrabold" title="1930 Cyber Helpline">
+          1930
+        </button>
+      </div>
+
+      <div class="bg-white border-t border-slate-100 py-3 px-6 flex items-center justify-between text-[11px] font-bold text-slate-400">
+        <button type="button" onclick="closeDialer(); switchView('home')" class="flex flex-col items-center gap-1"><i data-lucide="clock" class="w-5 h-5"></i>Recents</button>
+        <button type="button" onclick="closeDialer(); switchView('profile')" class="flex flex-col items-center gap-1"><i data-lucide="user" class="w-5 h-5"></i>Contacts</button>
+        <button type="button" class="flex flex-col items-center gap-1 text-[#06339A]"><i data-lucide="grid-3x3" class="w-5 h-5"></i>Keypad</button>
+        <button type="button" onclick="dialNumber('1930')" class="flex flex-col items-center gap-1"><i data-lucide="shield-alert" class="w-5 h-5"></i>1930</button>
+      </div>
+    </section>
+
+    <!-- ================= BOTTOM NAV (Home | Search | Block | Profile) ================= -->
+    <nav class="absolute bottom-0 inset-x-0 z-20 bg-white border-t border-slate-100 px-6 py-2.5 flex items-center justify-between">
+      <button type="button" data-nav="home" onclick="switchView('home')" class="nav-btn flex flex-col items-center gap-0.5 text-[#06339A] text-[11.5px] font-bold">
+        <i data-lucide="home" class="w-5 h-5"></i><span>Home</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-[#06339A]"></span>
+      </button>
+      <button type="button" data-nav="search" onclick="switchView('search')" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 text-[11.5px] font-semibold">
+        <i data-lucide="search" class="w-5 h-5"></i><span>Search</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-transparent"></span>
+      </button>
+      <button type="button" data-nav="block" onclick="switchView('block')" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 text-[11.5px] font-semibold">
+        <i data-lucide="shield" class="w-5 h-5"></i><span>Block</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-transparent"></span>
+      </button>
+      <button type="button" data-nav="profile" onclick="switchView('profile')" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 text-[11.5px] font-semibold">
+        <i data-lucide="user" class="w-5 h-5"></i><span>Profile</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-transparent"></span>
+      </button>
+    </nav>
+
+    <!-- ================= SETTINGS MODAL ================= -->
+    <div id="settingsModal" class="hidden absolute inset-0 z-50 bg-black/40 flex items-center justify-center p-5" onclick="if(event.target===this) closeSettingsSheet()">
+      <div class="w-full max-w-[330px] bg-white rounded-3xl p-5 space-y-3 slide-up">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[16px] font-extrabold text-[#0B1B4B]">Settings &amp; Permissions</h3>
+          <button type="button" onclick="closeSettingsSheet()" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <button type="button" onclick="openPerm('notif')" class="w-full p-3.5 rounded-2xl bg-[#F5F7FC] text-left text-[13px] font-bold text-[#0B1B4B] flex justify-between items-center">
+          WhatsApp / SMS Shield <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+        </button>
+        <button type="button" onclick="openPerm('usage')" class="w-full p-3.5 rounded-2xl bg-[#F5F7FC] text-left text-[13px] font-bold text-[#0B1B4B] flex justify-between items-center">
+          Screen-Share Guard <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+        </button>
+        <button type="button" onclick="clearAllLocal()" class="w-full p-3 rounded-2xl bg-red-50 text-red-600 text-[13px] font-bold">
+          Reset Local Data
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 z-[60] bg-[#0B1B4B] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap max-w-[90%] truncate"></div>
+  </main>
+
+  <script>
+    const SUPABASE_CONFIG = { url: '', anonKey: '' };
+    const STORAGE_KEY = 'ts_light_state_v1';
+    const REASONS = ['Fraud', 'Bank', 'Loan', 'OTP', 'Other'];
+
+    const state = {
+      protectionActive: true,
+      autoBlockSpam: true,
+      selectedReason: 'Fraud',
+      blockedToday: 0,
+      checkedWeek: 0,
+      calls: [],
+      blocked: [],
+      family: [],
+      profile: { name: '', phone: '', city: '', emergency: '1930', photo: '' }
+    };
+
+    let currentDetailNum = '';
+    let dialerValue = '';
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        Object.assign(state, parsed);
+        if (parsed.profile) state.profile = Object.assign({ name: '', phone: '', city: '', emergency: '1930', photo: '' }, parsed.profile);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function cleanDigits(raw) {
+      let d = String(raw || '').replace(/[^\d+]/g, '');
+      if (d.startsWith('+1') && d.length === 12) d = d.slice(2);
+      return d;
+    }
+
+    function normalizeE164(raw) {
+      const d = String(raw || '').replace(/\D/g, '');
+      if (d.length === 10) return '+91' + d;
+      if (d.length === 12 && d.startsWith('91')) return '+' + d;
+      return d ? '+' + d : '';
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function initials(name) {
+      const p = String(name || 'U').trim().split(/\s+/);
+      return p.length > 1 ? (p[0][0] + p[1][0]).toUpperCase() : p[0].slice(0, 1).toUpperCase();
+    }
+
+    // --- Supabase RPC ---
+    function sbConfigured() {
+      return SUPABASE_CONFIG.url && SUPABASE_CONFIG.url.startsWith('https://') && SUPABASE_CONFIG.anonKey;
+    }
+    function sbHeaders() {
+      return { apikey: SUPABASE_CONFIG.anonKey, Authorization: 'Bearer ' + SUPABASE_CONFIG.anonKey, 'Content-Type': 'application/json' };
+    }
+    async function lookupCaller(rawPhone) {
+      if (!sbConfigured()) return null;
+      try {
+        const res = await fetch(SUPABASE_CONFIG.url.replace(/\/$/, '') + '/rest/v1/rpc/lookup_caller', {
+          method: 'POST', headers: sbHeaders(), body: JSON.stringify({ p_phone: normalizeE164(rawPhone) })
+        });
+        if (!res.ok) return null;
+        const arr = await res.json();
+        return Array.isArray(arr) && arr.length ? arr[0] : null;
+      } catch (e) { return null; }
+    }
+    async function reportSpam(rawPhone, category, note) {
+      if (!sbConfigured()) return false;
+      try {
+        const res = await fetch(SUPABASE_CONFIG.url.replace(/\/$/, '') + '/rest/v1/rpc/report_spam_number', {
+          method: 'POST', headers: sbHeaders(),
+          body: JSON.stringify({ p_phone: normalizeE164(rawPhone), p_category: category || 'scam', p_note: note || '' })
+        });
+        return res.ok;
+      } catch (e) { return false; }
+    }
+    async function saveName(rawPhone, name) {
+      if (!sbConfigured()) return false;
+      try {
+        const res = await fetch(SUPABASE_CONFIG.url.replace(/\/$/, '') + '/rest/v1/rpc/submit_name_suggestion', {
+          method: 'POST', headers: sbHeaders(),
+          body: JSON.stringify({ p_phone: normalizeE164(rawPhone), p_name: name })
+        });
+        return res.ok;
+      } catch (e) { return false; }
+    }
+
+    // --- Navigation ---
+    function switchView(name) {
+      document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === name;
+        btn.classList.toggle('text-[#06339A]', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('font-semibold', !active);
+        const dot = btn.querySelector('.nav-dot');
+        if (dot) dot.className = active ? 'nav-dot w-1.5 h-1.5 rounded-full bg-[#06339A]' : 'nav-dot w-1.5 h-1.5 rounded-full bg-transparent';
+      });
+      if (name === 'home') renderHome();
+      if (name === 'search') renderAllCalls();
+      if (name === 'block') renderBlockScreen();
+      if (name === 'profile') renderProfile();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateGreeting() {
+      const h = new Date().getHours();
+      const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      document.getElementById('greetingText').textContent = state.profile.name ? `${g}, ${state.profile.name.split(' ')[0]}` : g;
+    }
+
+    function callRowHtml(c, idx) {
+      const isSpam = c.type === 'scam' || (c.risk && c.risk >= 65);
+      const avBg = isSpam ? 'bg-[#FEE2E2] text-[#EF4444]' : 'bg-[#DCFCE7] text-[#16A34A]';
+      const pill = isSpam
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#EF4444] text-[10.5px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>Spam</span>`
+        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#16A34A] text-[10.5px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>Safe</span>`;
+      return `
+        <button type="button" onclick="openDetailByIndex(${idx})" class="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-slate-50 transition">
+          <div class="w-11 h-11 rounded-full ${avBg} flex items-center justify-center text-[15px] font-extrabold shrink-0">${esc(initials(c.name || c.number))}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[14.5px] font-extrabold text-[#0B1B4B] truncate">${esc(c.name || c.number)}</div>
+            <div class="tnum text-[12.5px] text-slate-500 truncate">${esc(cleanDigits(c.number))}</div>
+          </div>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <span class="text-[11px] font-medium text-slate-400">${esc(c.time || 'Now')}</span>
+            ${pill}
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+        </button>`;
+    }
+
+    function renderHome() {
+      updateGreeting();
+      document.getElementById('heroBlockedCount').textContent = state.blockedToday;
+      document.getElementById('kpiTotalChecked').textContent = `${state.checkedWeek} this week`;
+      const pEl = document.getElementById('kpiProtectionStatus');
+      pEl.innerHTML = state.protectionActive
+        ? '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Active'
+        : '<span class="w-2 h-2 rounded-full bg-red-500"></span> Paused';
+      pEl.className = state.protectionActive ? 'text-[12px] font-semibold text-emerald-600 flex items-center gap-1' : 'text-[12px] font-semibold text-red-500 flex items-center gap-1';
+
+      const card = document.getElementById('recentCallsCard');
+      card.innerHTML = state.calls.length
+        ? state.calls.slice(0, 5).map((c, i) => callRowHtml(c, i)).join('')
+        : `<div class="p-6 text-center text-[13px] text-slate-400">No call records yet. Real calls will appear here automatically.</div>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAllCalls() {
+      const q = (document.getElementById('fullSearchInput').value || '').trim().toLowerCase();
+      const filtered = state.calls.map((c, i) => ({ c, i })).filter(({ c }) =>
+        !q || String(c.name || '').toLowerCase().includes(q) || String(c.number || '').toLowerCase().includes(q)
+      );
+      document.getElementById('allCallsCard').innerHTML = filtered.length
+        ? filtered.map(({ c, i }) => callRowHtml(c, i)).join('')
+        : `<div class="p-6 text-center text-[13px] text-slate-400">No matching calls. Tap <b>Check</b> to look up via True Safety.</div>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function runNumberSearch(raw) {
+      const num = cleanDigits(raw);
+      if (!num) { showToast('Enter a valid phone number'); return; }
+      state.checkedWeek += 1;
+      saveState();
+      const hit = await lookupCaller(num);
+      const item = hit
+        ? { id: 'lk_' + Date.now(), name: hit.display_name || num, number: hit.phone || num, carrier: hit.carrier || 'Mobile', signals: hit.spam_signals || 0, risk: hit.risk_score || 0, type: (hit.risk_score || 0) >= 65 ? 'scam' : 'safe', time: 'Just now' }
+        : { id: 'lk_' + Date.now(), name: 'Unknown Number', number: num, carrier: 'Mobile', signals: 0, risk: 0, type: 'safe', time: 'Just now' };
+      openDetail(item);
+    }
+
+    // --- Detail Screen ---
+    function openDetailByIndex(idx) {
+      const c = state.calls[idx];
+      if (c) openDetail(c);
+    }
+    function openDetail(c) {
+      currentDetailNum = cleanDigits(c.number);
+      const isSpam = c.type === 'scam' || (c.risk && c.risk >= 65);
+      const av = document.getElementById('detAvatar');
+      av.textContent = initials(c.name || currentDetailNum);
+      av.className = isSpam
+        ? 'w-28 h-28 rounded-full mt-5 flex items-center justify-center text-[42px] font-extrabold bg-[#FEE2E2] text-[#EF4444] ring-pulse'
+        : 'w-28 h-28 rounded-full mt-5 flex items-center justify-center text-[42px] font-extrabold bg-[#DCFCE7] text-[#16A34A] ring-pulse-safe';
+      document.getElementById('detName').textContent = c.name || 'Unknown Number';
+      document.getElementById('detNumber').textContent = currentDetailNum;
+      const pill = document.getElementById('detRiskPill');
+      pill.textContent = isSpam ? `● Spam ${c.risk || 85}%` : '● Safe';
+      pill.className = isSpam
+        ? 'mt-3 px-4 py-1.5 rounded-full text-[13px] font-bold bg-[#FEE2E2] text-[#EF4444]'
+        : 'mt-3 px-4 py-1.5 rounded-full text-[13px] font-bold bg-[#DCFCE7] text-[#16A34A]';
+      document.getElementById('detRowNum').textContent = currentDetailNum;
+      document.getElementById('detRowCarrier').textContent = c.carrier || 'Mobile Network';
+      const rEl = document.getElementById('detRowRisk');
+      rEl.textContent = isSpam ? 'High' : 'Low';
+      rEl.className = isSpam ? 'font-bold text-red-500' : 'font-bold text-emerald-600';
+      document.getElementById('detRowSignals').textContent = c.signals || 0;
+      document.getElementById('detRowTime').textContent = c.time || 'Now';
+      document.getElementById('detailModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeDetail() { document.getElementById('detailModal').classList.add('hidden'); }
+
+    function dialNumber(raw) {
+      const clean = cleanDigits(raw);
+      if (!clean) { showToast('Enter a valid number'); return; }
+      window.location.href = 'tel:' + clean;
+    }
+    function openWhatsApp(raw) {
+      const d = cleanDigits(raw).replace(/\D/g, '');
+      const full = d.length === 10 ? '91' + d : d;
+      if (!full) return;
+      window.open('https://wa.me/' + full, '_blank', 'noopener');
+    }
+    function openSaveNamePrompt(num) {
+      const name = window.prompt('Save caller name for ' + num + ':');
+      if (!name || !name.trim()) return;
+      const hit = state.calls.find(c => cleanDigits(c.number) === cleanDigits(num));
+      if (hit) hit.name = name.trim();
+      else state.calls.unshift({ id: 'sv_' + Date.now(), name: name.trim(), number: num, type: 'safe', risk: 0, signals: 0, time: 'Now' });
+      saveState();
+      document.getElementById('detName').textContent = name.trim();
+      saveName(num, name.trim()).then(() => showToast('Name saved: ' + name.trim()));
+      renderHome();
+    }
+    function blockFromDetail() {
+      if (!currentDetailNum) return;
+      addBlockEntry(currentDetailNum, 'Fraud');
+      closeDetail();
+      switchView('block');
+    }
+
+    // --- Block & Report ---
+    function toggleAutoBlock() {
+      state.autoBlockSpam = !state.autoBlockSpam;
+      saveState();
+      renderBlockScreen();
+      showToast(state.autoBlockSpam ? 'Auto Block Spam ON' : 'Auto Block Spam OFF');
+    }
+    function toggleProtection() {
+      state.protectionActive = !state.protectionActive;
+      saveState();
+      renderHome();
+      showToast(state.protectionActive ? 'Protection Active' : 'Protection Paused');
+    }
+    function renderBlockScreen() {
+      const sw = document.getElementById('autoBlockSwitch');
+      sw.className = state.autoBlockSpam ? 'switch-track switch-on shrink-0' : 'switch-track switch-off shrink-0';
+      document.getElementById('blockedCountBadge').textContent = `${state.blocked.length} blocked`;
+      document.getElementById('blockedListCard').innerHTML = state.blocked.length
+        ? state.blocked.map((b, i) => `
+          <div class="px-4 py-3.5 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#EBF1FC] text-[#0B1B4B] flex items-center justify-center text-xs font-extrabold shrink-0">TS</div>
+            <div class="flex-1 min-w-0">
+              <div class="tnum text-[14px] font-extrabold text-[#0B1B4B] truncate">${esc(b.number)}</div>
+              <div class="text-[11.5px] text-slate-400 truncate">${esc(b.reason)} · ${esc(b.date)}</div>
+            </div>
+            <button type="button" onclick="unblock(${i})" class="text-[12.5px] font-bold text-red-500 px-2 py-1">Unblock</button>
+          </div>`).join('')
+        : `<div class="p-5 text-center text-[13px] text-slate-400">No blocked numbers yet.</div>`;
+
+      document.getElementById('reasonChips').innerHTML = REASONS.map(r => {
+        const active = state.selectedReason === r;
+        return `<button type="button" onclick="state.selectedReason='${r}'; renderBlockScreen();"
+          class="px-4 py-2 rounded-full text-[13px] font-bold border ${active ? 'bg-[#06339A] text-white border-[#06339A]' : 'bg-white text-[#0B1B4B] border-slate-200'}">${r}</button>`;
+      }).join('');
+    }
+    function addBlockEntry(num, reason) {
+      const clean = cleanDigits(num);
+      if (!clean) return;
+      if (!state.blocked.some(b => b.number === clean)) {
+        state.blocked.unshift({ number: clean, reason: reason || 'Fraud', date: 'Today' });
+        state.blockedToday += 1;
+        reportSpam(clean, reason || 'scam', 'Reported in True Safety');
+      }
+      saveState();
+      renderHome();
+      renderBlockScreen();
+      showToast('Number blocked & reported');
+    }
+    function submitBlockReport() {
+      const input = document.getElementById('reportNumberInput');
+      const num = cleanDigits(input.value);
+      if (!num) { showToast('Enter a phone number to report'); return; }
+      addBlockEntry(num, state.selectedReason);
+      input.value = '';
+    }
+    function unblock(idx) {
+      state.blocked.splice(idx, 1);
+      saveState();
+      renderBlockScreen();
+      showToast('Number unblocked');
+    }
+
+    // --- Profile ---
+    function renderProfile() {
+      const p = state.profile;
+      document.getElementById('profName').value = p.name || '';
+      document.getElementById('profPhone').value = p.phone || '';
+      document.getElementById('profCity').value = p.city || '';
+      document.getElementById('profEmergency').value = p.emergency || '1930';
+      const box = document.getElementById('profileAvatarBox');
+      box.innerHTML = p.photo
+        ? `<img src="${p.photo}" alt="Profile" class="w-full h-full object-cover" />`
+        : `<i data-lucide="camera" class="w-10 h-10 text-[#06339A]"></i>`;
+      document.getElementById('famList').innerHTML = state.family.length
+        ? state.family.map((f, i) => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div><div class="text-xs font-extrabold text-[#0B1B4B]">${esc(f.name)}</div><div class="tnum text-[11.5px] text-slate-500">${esc(f.phone)}</div></div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="dialNumber('${esc(cleanDigits(f.phone))}')" class="px-2.5 py-1 rounded-lg bg-[#EBF1FC] text-[#06339A] text-[11px] font-bold">Call</button>
+              <button type="button" onclick="removeFamily(${i})" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-500 text-[11px] font-bold">Remove</button>
+            </div>
+          </div>`).join('')
+        : `<div class="text-[12px] text-slate-400 text-center py-2">No trusted family contacts added yet.</div>`;
+      if (window.lucide) lucide.createIcons();
+    }
+    function handleProfilePhoto(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { state.profile.photo = e.target.result; saveState(); renderProfile(); showToast('Photo updated'); };
+      reader.readAsDataURL(file);
+    }
+    function saveProfile() {
+      state.profile.name = (document.getElementById('profName').value || '').trim();
+      state.profile.phone = cleanDigits(document.getElementById('profPhone').value);
+      state.profile.city = (document.getElementById('profCity').value || '').trim();
+      state.profile.emergency = cleanDigits(document.getElementById('profEmergency').value) || '1930';
+      saveState();
+      renderHome();
+      showToast('Profile saved');
+    }
+    function addFamily() {
+      const n = (document.getElementById('famNameInput').value || '').trim();
+      const p = cleanDigits(document.getElementById('famPhoneInput').value);
+      if (!n || !p) { showToast('Enter name & number'); return; }
+      state.family.push({ name: n, phone: p });
+      document.getElementById('famNameInput').value = '';
+      document.getElementById('famPhoneInput').value = '';
+      saveState();
+      renderProfile();
+      showToast('Family contact added');
+    }
+    function removeFamily(i) { state.family.splice(i, 1); saveState(); renderProfile(); }
+
+    // --- Keypad Dialer ---
+    function buildKeypad() {
+      const keys = [
+        ['1',''], ['2','ABC'], ['3','DEF'],
+        ['4','GHI'], ['5','JKL'], ['6','MNO'],
+        ['7','PQRS'], ['8','TUV'], ['9','WXYZ'],
+        ['*',''], ['0','+'], ['#','']
+      ];
+      document.getElementById('keypadGrid').innerHTML = keys.map(([k, sub]) => `
+        <button type="button" onclick="dialerTap('${k}')" class="ts-key w-[72px] h-[72px] mx-auto rounded-full bg-white flex flex-col items-center justify-center">
+          <span class="tnum text-[28px] font-medium text-[#0B1B4B] leading-none">${k}</span>
+          <span class="text-[9.5px] font-semibold tracking-wider text-slate-400 mt-0.5">${sub}</span>
+        </button>`).join('');
+    }
+    function openDialer() { dialerValue = ''; document.getElementById('dialerDisplay').value = ''; document.getElementById('dialerModal').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closeDialer() { document.getElementById('dialerModal').classList.add('hidden'); }
+    function dialerTap(ch) { if (dialerValue.length >= 16) return; dialerValue += ch; document.getElementById('dialerDisplay').value = dialerValue; }
+    function dialerBackspace() { dialerValue = dialerValue.slice(0, -1); document.getElementById('dialerDisplay').value = dialerValue; }
+    function placeRealDialerCall() {
+      const clean = cleanDigits(dialerValue);
+      if (!clean) { showToast('Enter a number first'); return; }
+      closeDialer();
+      dialNumber(clean);
+    }
+    function checkDialerNumber() {
+      const clean = cleanDigits(dialerValue);
+      if (!clean) { showToast('Enter a number first'); return; }
+      closeDialer();
+      runNumberSearch(clean);
+    }
+
+    // --- Settings / Android Bridge ---
+    function openSettingsSheet() { document.getElementById('settingsModal').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closeSettingsSheet() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function openAlertsInfo() { switchView('block'); }
+    function openPerm(which) {
+      if (which === 'notif' && window.AndroidBridge && window.AndroidBridge.openNotificationAccessSettings) window.AndroidBridge.openNotificationAccessSettings();
+      else if (which === 'usage' && window.AndroidBridge && window.AndroidBridge.openUsageAccessSettings) window.AndroidBridge.openUsageAccessSettings();
+      else showToast('Available inside True Safety Android APK');
+    }
+    function clearAllLocal() { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+
+    // --- Android WebView Bridge ---
+    window.TrueSafetyApp = {
+      configureSupabase(url, key) {
+        if (url && key) { SUPABASE_CONFIG.url = url; SUPABASE_CONFIG.anonKey = key; }
+      },
+      setCallLog(list) {
+        if (!Array.isArray(list)) return;
+        state.calls = list.map(c => ({
+          id: c.id || ('cl_' + Date.now()),
+          name: c.name || c.number,
+          number: cleanDigits(c.number),
+          type: c.type || 'safe',
+          risk: c.type === 'scam' ? 85 : 0,
+          signals: c.signals || 0,
+          time: c.time || 'Now'
+        }));
+        renderHome();
+        renderAllCalls();
+      }
+    };
+
+    loadState();
+    buildKeypad();
+    renderHome();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
+```
