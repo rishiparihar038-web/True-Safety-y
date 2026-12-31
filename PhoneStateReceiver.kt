@@ -41,7 +41,3 @@ class PhoneStateReceiver : BroadcastReceiver() {
                 } catch (_: Exception) {
                 }
             }
-        }
-    }
-}
-```
