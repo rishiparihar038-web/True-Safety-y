@@ -564,4 +564,3 @@ class OverlayService : Service() {
         private const val NOTIF_ID = 1001
     }
 }
-```
