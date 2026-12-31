@@ -1,6 +1,4 @@
-```kotlin
 package com.truesafety.app
-
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
